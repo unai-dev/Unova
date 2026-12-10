@@ -37,6 +37,7 @@ public class CopyService : ICopyService
     {
         var copy = await _context.Copies
             .Include(x => x.Book)
+            .Include(x => x.Location)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El ejemplar con ID {ID} no existe");
@@ -50,9 +51,9 @@ public class CopyService : ICopyService
         if (!bookExists)
             throw new NotFoundException($"El libro con ID {dto.BookID} no existe");
 
-        // Validar que no existe un ejemplar duplicado con el mismo código para el mismo libro
+        // Validar que no existe un ejemplar duplicado con el mismo código para el mismo l  ibro
         var copyExists = await _context.Copies
-            .AnyAsync(x => x.BookID == dto.BookID && x.Code.Equals(dto.Code));
+            .AnyAsync(x => x.Code.Equals(dto.Code));
         if (copyExists)
             throw new BadRequestException($"Ya existe un ejemplar con el código '{dto.Code}' para el libro con ID {dto.BookID}");
 
