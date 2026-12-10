@@ -68,33 +68,26 @@ public class BookingService : IBookingService
 
     public async Task<BookingReadDto> Create(BookingCreateDto dto)
     {
-        var book = await _context.Books.FirstOrDefaultAsync(x => x.ID == dto.CopyID)
-            ?? throw new NotFoundException($"El libro con ID {dto.CopyID} no existe");
+        var copy = await _context.Copies.FirstOrDefaultAsync(x => x.ID == dto.CopyID)
+            ?? throw new NotFoundException($"El ejemplar con ID {dto.CopyID} no existe");
+
+        if (!copy.IsActive)
+            throw new BadRequestException($"El ejemplar con ID {dto.CopyID} no está disponible para reserva");
+
 
         var userExists = await _userManager.FindByIdAsync(dto.UserID.ToString())
             ?? throw new NotFoundException($"Usuario con ID {dto.UserID} no existe");
 
-        //Si el usuario ha superado el limite de reservas lanzamos un badrequest
-        //Filtramos por userID y por el estado de la reserva(activo)
-        var totalBookingsUser = await _context.Bookings.CountAsync(x => x.UserID == dto.UserID && x.Status == EBookingStatus.Active);
-        if (totalBookingsUser >= BOOKINGS_LIMIT)
-            throw new BadRequestException($"Lo sentimos. El usuario {dto.UserID} ha superado el limite de reservas activas");
+        if (dto.StartTime is null) dto.StartTime = DateTime.UtcNow.AddHours(1);
 
-        if (dto.StartTime < DateTime.UtcNow)
-            throw new BadRequestException($"La fecha de inicio no puede ser menor a la fecha actual");
+        if (dto.StartTime < DateTime.UtcNow || dto.StartTime > DateTime.UtcNow.AddMonths(1))
+            throw new BadRequestException($"La fecha de inicio no puede ser menor a la fecha actual o mayor a un mes");
 
         //Validamos stock, si el total de reservas activas da el total, lanzamos badrequest
-        var activeBookings = await _context.Bookings
-            .CountAsync(x => x.CopyID == dto.CopyID && x.Status == EBookingStatus.Active);
-        if (activeBookings >= book.Stock)
-            throw new BadRequestException($"No hay ejemplares suficientes para el libro {dto.CopyID}");
-
-        //Si el usuario ya ha reservado el libro en el periodo de fecha indicado, lanzamos badrequest
-        //Filtramos por bookID, userID, rango de fecha(fecha final de la reserva mayor a fecha de comienzo) y estado(activo)
-        var userBookingWithBook = await _context.Bookings
-            .AnyAsync(x => x.CopyID == dto.CopyID && x.PickupDeadline > dto.StartTime && x.UserID == dto.UserID && x.Status == EBookingStatus.Active);
-        if (userBookingWithBook)
-            throw new BadRequestException($"El libro {dto.CopyID} ya esta reservado por el mismo usuario {dto.UserID}");
+        var activeBooking = await _context.Bookings
+            .AnyAsync(x => x.CopyID == dto.CopyID && x.Status == EBookingStatus.Active);
+        if (activeBooking)
+            throw new BadRequestException($"El ejemplar {dto.CopyID} ya está reservado");
 
         var booking = _mapper.Map<Booking>(dto);
         //Agregamos los dias que el usuario tiene para recoger el libro(3)

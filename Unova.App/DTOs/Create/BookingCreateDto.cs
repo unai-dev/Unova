@@ -3,7 +3,7 @@ namespace Unova.App.DTOs.Create;
 public class BookingCreateDto
 {
     #region Properties
-    public DateTime StartTime { get; set; } = DateTime.UtcNow;
+    public DateTime? StartTime { get; set; }
     #endregion
 
     #region Related properties
