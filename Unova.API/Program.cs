@@ -5,6 +5,7 @@ using Scalar.AspNetCore;
 using System.Text;
 using Unova.API.Middlewares;
 using Unova.App.Contracts;
+using Unova.App.MappingProfiles.Common;
 using Unova.App.Services;
 using Unova.Domain.Entities;
 using Unova.Infrastructure;
@@ -38,7 +39,7 @@ builder.Services.AddScoped<IResourceService, ResourceService>();
 #endregion
 
 #region AUTOMAPPER 
-builder.Services.AddAutoMapper(cfg => { }, typeof(Program));
+builder.Services.AddAutoMapper(cfg => { }, typeof(UnovaProfile<,,,>));
 #endregion
 
 #region AUTH
