@@ -78,6 +78,11 @@ public class CopyService : ICopyService
         var copy = await _context.Copies.FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El ejemplar con ID {ID} no existe");
 
+        var copyHasBooking = await _context.Bookings.AnyAsync(x => x.CopyID == ID);
+
+        if (copyHasBooking)
+            throw new BadRequestException($"El ejemplar con ID {ID} no puede ser eliminado porque tiene reservas asociadas");
+
         _context.Remove(copy);
         await _context.SaveChangesAsync();
     }
