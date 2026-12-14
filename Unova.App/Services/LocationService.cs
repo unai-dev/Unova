@@ -69,6 +69,10 @@ public class LocationService : ILocationService
         var location = await _context.Locations.FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"La localizacion con ID {ID} no existe");
 
+        var locationHasAnyCopy = await _context.Copies.AnyAsync(x => x.LocationID == ID);
+        if (locationHasAnyCopy)
+            throw new BadRequestException($"La localizacion con ID {ID} no puede ser eliminada. Esta controla una o varias copias");
+
         _context.Remove(location);
         await _context.SaveChangesAsync();
     }

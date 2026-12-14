@@ -65,6 +65,14 @@ public class LanguageService : ILanguageService
         var language = await _context.Languages.FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El idioma con ID {ID} no existe");
 
+        var languageHasAnyUser = await _context.Users.AnyAsync(x => x.LanguageID == ID);
+        if (languageHasAnyUser)
+            throw new BadRequestException($"No se puede eliminar el idioma con ID {ID} porque tiene usuarios asociados");
+
+        var languageHasAnyResource = await _context.Resources.AnyAsync(x => x.LanguageID == ID);
+        if (languageHasAnyResource)
+            throw new BadRequestException($"No se puede eliminar el idioma con ID {ID} porque tiene recursos asociados");
+
         _context.Remove(language);
         await _context.SaveChangesAsync();
     }
