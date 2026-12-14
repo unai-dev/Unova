@@ -12,15 +12,15 @@ using Unova.Infrastructure;
 namespace Unova.Infrastructure.Migrations
 {
     [DbContext(typeof(UnovaDbContext))]
-    [Migration("20261006142601_DeleteCenterEnterpriseTable")]
-    partial class DeleteCenterEnterpriseTable
+    [Migration("20261214142803_InitialDBMigration")]
+    partial class InitialDBMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -171,6 +171,11 @@ namespace Unova.Infrastructure.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(55)
+                        .HasColumnType("nvarchar(55)");
+
                     b.Property<string>("Country")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -206,6 +211,9 @@ namespace Unova.Infrastructure.Migrations
 
                     b.HasKey("ID");
 
+                    b.HasIndex("Code")
+                        .IsUnique();
+
                     b.ToTable("AspNetAddresses", (string)null);
                 });
 
@@ -216,6 +224,11 @@ namespace Unova.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(55)
+                        .HasColumnType("nvarchar(55)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -238,7 +251,39 @@ namespace Unova.Infrastructure.Migrations
 
                     b.HasKey("ID");
 
+                    b.HasIndex("Code")
+                        .IsUnique();
+
                     b.ToTable("AspNetAuthors", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            ID = 1,
+                            Code = "111",
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FirstName = "Unai",
+                            IsActive = true,
+                            LastName = "Villar"
+                        },
+                        new
+                        {
+                            ID = 2,
+                            Code = "222",
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FirstName = "Beni",
+                            IsActive = true,
+                            LastName = "Villar"
+                        },
+                        new
+                        {
+                            ID = 3,
+                            Code = "333",
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            FirstName = "Candi",
+                            IsActive = true,
+                            LastName = "Cabello"
+                        });
                 });
 
             modelBuilder.Entity("Unova.Domain.Entities.Book", b =>
@@ -292,7 +337,61 @@ namespace Unova.Infrastructure.Migrations
 
                     b.HasIndex("CategoryID");
 
+                    b.HasIndex("ISBN")
+                        .IsUnique();
+
                     b.ToTable("AspNetBooks", (string)null);
+                });
+
+            modelBuilder.Entity("Unova.Domain.Entities.BookInventory", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<int>("Active")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AvailableCopies")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BookID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Inactive")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Observations")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("ReservedCopies")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("BookID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("AspNetBookInventories", (string)null);
                 });
 
             modelBuilder.Entity("Unova.Domain.Entities.Booking", b =>
@@ -360,7 +459,33 @@ namespace Unova.Infrastructure.Migrations
 
                     b.HasKey("ID");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
                     b.ToTable("AspNetCategories", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            ID = 1,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            Name = "Vida"
+                        },
+                        new
+                        {
+                            ID = 2,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            Name = "Amor"
+                        },
+                        new
+                        {
+                            ID = 3,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            Name = "Terror"
+                        });
                 });
 
             modelBuilder.Entity("Unova.Domain.Entities.Copy", b =>
@@ -395,54 +520,12 @@ namespace Unova.Infrastructure.Migrations
 
                     b.HasIndex("BookID");
 
+                    b.HasIndex("Code")
+                        .IsUnique();
+
                     b.HasIndex("LocationID");
 
                     b.ToTable("AspNetCopies", (string)null);
-                });
-
-            modelBuilder.Entity("Unova.Domain.Entities.Inventory", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<int>("AvailableCopies")
-                        .HasColumnType("int");
-
-                    b.Property<int>("BookID")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Observations")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
-
-                    b.Property<int>("ReservedCopies")
-                        .HasColumnType("int");
-
-                    b.Property<int>("TotalCopies")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("UserID")
-                        .HasColumnType("int");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("BookID");
-
-                    b.HasIndex("UserID");
-
-                    b.ToTable("AspNetInventories", (string)null);
                 });
 
             modelBuilder.Entity("Unova.Domain.Entities.Language", b =>
@@ -473,6 +556,9 @@ namespace Unova.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("ID");
+
+                    b.HasIndex("Iso639Code")
+                        .IsUnique();
 
                     b.ToTable("AspNetLanguages", (string)null);
 
@@ -524,6 +610,11 @@ namespace Unova.Infrastructure.Migrations
                         .HasMaxLength(5)
                         .HasColumnType("nvarchar(5)");
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(55)
+                        .HasColumnType("nvarchar(55)");
+
                     b.Property<string>("Column")
                         .IsRequired()
                         .HasMaxLength(5)
@@ -550,7 +641,50 @@ namespace Unova.Infrastructure.Migrations
 
                     b.HasKey("ID");
 
+                    b.HasIndex("Code")
+                        .IsUnique();
+
                     b.ToTable("AspNetLocations", (string)null);
+                });
+
+            modelBuilder.Entity("Unova.Domain.Entities.Resource", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(55)
+                        .HasColumnType("nvarchar(55)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LanguageID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("LanguageID");
+
+                    b.ToTable("AspNetResources", (string)null);
                 });
 
             modelBuilder.Entity("Unova.Domain.Entities.User", b =>
@@ -710,6 +844,25 @@ namespace Unova.Infrastructure.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("Unova.Domain.Entities.BookInventory", b =>
+                {
+                    b.HasOne("Unova.Domain.Entities.Book", "Book")
+                        .WithMany("BookInventories")
+                        .HasForeignKey("BookID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Unova.Domain.Entities.User", "User")
+                        .WithMany("BookInventories")
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Unova.Domain.Entities.Booking", b =>
                 {
                     b.HasOne("Unova.Domain.Entities.Copy", "Copy")
@@ -748,23 +901,15 @@ namespace Unova.Infrastructure.Migrations
                     b.Navigation("Location");
                 });
 
-            modelBuilder.Entity("Unova.Domain.Entities.Inventory", b =>
+            modelBuilder.Entity("Unova.Domain.Entities.Resource", b =>
                 {
-                    b.HasOne("Unova.Domain.Entities.Book", "Book")
-                        .WithMany("Inventories")
-                        .HasForeignKey("BookID")
+                    b.HasOne("Unova.Domain.Entities.Language", "Language")
+                        .WithMany("Resources")
+                        .HasForeignKey("LanguageID")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Unova.Domain.Entities.User", "User")
-                        .WithMany("Inventories")
-                        .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Book");
-
-                    b.Navigation("User");
+                    b.Navigation("Language");
                 });
 
             modelBuilder.Entity("Unova.Domain.Entities.User", b =>
@@ -785,9 +930,9 @@ namespace Unova.Infrastructure.Migrations
 
             modelBuilder.Entity("Unova.Domain.Entities.Book", b =>
                 {
-                    b.Navigation("Copies");
+                    b.Navigation("BookInventories");
 
-                    b.Navigation("Inventories");
+                    b.Navigation("Copies");
                 });
 
             modelBuilder.Entity("Unova.Domain.Entities.Category", b =>
@@ -802,6 +947,8 @@ namespace Unova.Infrastructure.Migrations
 
             modelBuilder.Entity("Unova.Domain.Entities.Language", b =>
                 {
+                    b.Navigation("Resources");
+
                     b.Navigation("Users");
                 });
 
@@ -812,9 +959,9 @@ namespace Unova.Infrastructure.Migrations
 
             modelBuilder.Entity("Unova.Domain.Entities.User", b =>
                 {
-                    b.Navigation("Bookings");
+                    b.Navigation("BookInventories");
 
-                    b.Navigation("Inventories");
+                    b.Navigation("Bookings");
                 });
 #pragma warning restore 612, 618
         }

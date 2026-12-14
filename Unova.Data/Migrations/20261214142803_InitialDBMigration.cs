@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -7,17 +8,18 @@
 namespace Unova.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialDB : Migration
+    public partial class InitialDBMigration : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "asp_Addresses",
+                name: "AspNetAddresses",
                 columns: table => new
                 {
                     ID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
+                    Code = table.Column<string>(type: "nvarchar(55)", maxLength: 55, nullable: false),
                     MainAddress = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: false),
                     SecondAddress = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
                     District = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
@@ -30,15 +32,16 @@ namespace Unova.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_asp_Addresses", x => x.ID);
+                    table.PrimaryKey("PK_AspNetAddresses", x => x.ID);
                 });
 
             migrationBuilder.CreateTable(
-                name: "asp_Authors",
+                name: "AspNetAuthors",
                 columns: table => new
                 {
                     ID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
+                    Code = table.Column<string>(type: "nvarchar(55)", maxLength: 55, nullable: false),
                     FirstName = table.Column<string>(type: "nvarchar(55)", maxLength: 55, nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(55)", maxLength: 55, nullable: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
@@ -47,11 +50,11 @@ namespace Unova.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_asp_Authors", x => x.ID);
+                    table.PrimaryKey("PK_AspNetAuthors", x => x.ID);
                 });
 
             migrationBuilder.CreateTable(
-                name: "asp_Categories",
+                name: "AspNetCategories",
                 columns: table => new
                 {
                     ID = table.Column<int>(type: "int", nullable: false)
@@ -63,11 +66,11 @@ namespace Unova.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_asp_Categories", x => x.ID);
+                    table.PrimaryKey("PK_AspNetCategories", x => x.ID);
                 });
 
             migrationBuilder.CreateTable(
-                name: "asp_Languages",
+                name: "AspNetLanguages",
                 columns: table => new
                 {
                     ID = table.Column<int>(type: "int", nullable: false)
@@ -80,7 +83,27 @@ namespace Unova.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_asp_Languages", x => x.ID);
+                    table.PrimaryKey("PK_AspNetLanguages", x => x.ID);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetLocations",
+                columns: table => new
+                {
+                    ID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Code = table.Column<string>(type: "nvarchar(55)", maxLength: 55, nullable: false),
+                    Aisle = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: false),
+                    Shelf = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: false),
+                    Column = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: false),
+                    Limit = table.Column<int>(type: "int", nullable: false, defaultValue: 5),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetLocations", x => x.ID);
                 });
 
             migrationBuilder.CreateTable(
@@ -99,34 +122,7 @@ namespace Unova.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "asp_Enterprises",
-                columns: table => new
-                {
-                    ID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Name = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
-                    NIF = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false),
-                    Phone = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    AddressID = table.Column<int>(type: "int", nullable: false),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_asp_Enterprises", x => x.ID);
-                    table.ForeignKey(
-                        name: "FK_asp_Enterprises_asp_Addresses_AddressID",
-                        column: x => x.AddressID,
-                        principalTable: "asp_Addresses",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "asp_Books",
+                name: "AspNetBooks",
                 columns: table => new
                 {
                     ID = table.Column<int>(type: "int", nullable: false)
@@ -144,17 +140,79 @@ namespace Unova.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_asp_Books", x => x.ID);
+                    table.PrimaryKey("PK_AspNetBooks", x => x.ID);
                     table.ForeignKey(
-                        name: "FK_asp_Books_asp_Authors_AuthorID",
+                        name: "FK_AspNetBooks_AspNetAuthors_AuthorID",
                         column: x => x.AuthorID,
-                        principalTable: "asp_Authors",
+                        principalTable: "AspNetAuthors",
                         principalColumn: "ID",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_asp_Books_asp_Categories_CategoryID",
+                        name: "FK_AspNetBooks_AspNetCategories_CategoryID",
                         column: x => x.CategoryID,
-                        principalTable: "asp_Categories",
+                        principalTable: "AspNetCategories",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetResources",
+                columns: table => new
+                {
+                    ID = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Code = table.Column<string>(type: "nvarchar(55)", maxLength: 55, nullable: false),
+                    Text = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    LanguageID = table.Column<int>(type: "int", nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetResources", x => x.ID);
+                    table.ForeignKey(
+                        name: "FK_AspNetResources_AspNetLanguages_LanguageID",
+                        column: x => x.LanguageID,
+                        principalTable: "AspNetLanguages",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AspNetUsers",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    CIF = table.Column<string>(type: "nvarchar(9)", maxLength: 9, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    LanguageID = table.Column<int>(type: "int", nullable: false),
+                    UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    NormalizedEmail = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
+                    EmailConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SecurityStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumberConfirmed = table.Column<bool>(type: "bit", nullable: false),
+                    TwoFactorEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    LockoutEnd = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
+                    LockoutEnabled = table.Column<bool>(type: "bit", nullable: false),
+                    AccessFailedCount = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AspNetUsers", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AspNetUsers_AspNetLanguages_LanguageID",
+                        column: x => x.LanguageID,
+                        principalTable: "AspNetLanguages",
                         principalColumn: "ID",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -181,109 +239,7 @@ namespace Unova.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "asp_Centers",
-                columns: table => new
-                {
-                    ID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Name = table.Column<string>(type: "nvarchar(55)", maxLength: 55, nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
-                    Abbreviation = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
-                    EnterpriseID = table.Column<int>(type: "int", nullable: false),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_asp_Centers", x => x.ID);
-                    table.ForeignKey(
-                        name: "FK_asp_Centers_asp_Enterprises_EnterpriseID",
-                        column: x => x.EnterpriseID,
-                        principalTable: "asp_Enterprises",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "asp_Locations",
-                columns: table => new
-                {
-                    ID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Aisle = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: false),
-                    Shelf = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: false),
-                    Column = table.Column<string>(type: "nvarchar(5)", maxLength: 5, nullable: false),
-                    Limit = table.Column<int>(type: "int", nullable: false, defaultValue: 5),
-                    CenterID = table.Column<int>(type: "int", nullable: false),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_asp_Locations", x => x.ID);
-                    table.ForeignKey(
-                        name: "FK_asp_Locations_asp_Centers_CenterID",
-                        column: x => x.CenterID,
-                        principalTable: "asp_Centers",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "AspNetUsers",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    CIF = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    EnterpriseID = table.Column<int>(type: "int", nullable: false),
-                    LanguageID = table.Column<int>(type: "int", nullable: false),
-                    CenterID = table.Column<int>(type: "int", nullable: false),
-                    UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    NormalizedEmail = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
-                    EmailConfirmed = table.Column<bool>(type: "bit", nullable: false),
-                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    SecurityStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ConcurrencyStamp = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PhoneNumberConfirmed = table.Column<bool>(type: "bit", nullable: false),
-                    TwoFactorEnabled = table.Column<bool>(type: "bit", nullable: false),
-                    LockoutEnd = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    LockoutEnabled = table.Column<bool>(type: "bit", nullable: false),
-                    AccessFailedCount = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_AspNetUsers", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_AspNetUsers_asp_Centers_CenterID",
-                        column: x => x.CenterID,
-                        principalTable: "asp_Centers",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_AspNetUsers_asp_Enterprises_EnterpriseID",
-                        column: x => x.EnterpriseID,
-                        principalTable: "asp_Enterprises",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_AspNetUsers_asp_Languages_LanguageID",
-                        column: x => x.LanguageID,
-                        principalTable: "asp_Languages",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "asp_Copies",
+                name: "AspNetCopies",
                 columns: table => new
                 {
                     ID = table.Column<int>(type: "int", nullable: false)
@@ -297,51 +253,53 @@ namespace Unova.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_asp_Copies", x => x.ID);
+                    table.PrimaryKey("PK_AspNetCopies", x => x.ID);
                     table.ForeignKey(
-                        name: "FK_asp_Copies_asp_Books_BookID",
+                        name: "FK_AspNetCopies_AspNetBooks_BookID",
                         column: x => x.BookID,
-                        principalTable: "asp_Books",
+                        principalTable: "AspNetBooks",
                         principalColumn: "ID",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_asp_Copies_asp_Locations_LocationID",
+                        name: "FK_AspNetCopies_AspNetLocations_LocationID",
                         column: x => x.LocationID,
-                        principalTable: "asp_Locations",
+                        principalTable: "AspNetLocations",
                         principalColumn: "ID",
                         onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
-                name: "asp_Inventories",
+                name: "AspNetBookInventories",
                 columns: table => new
                 {
                     ID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    TotalCopies = table.Column<int>(type: "int", nullable: false),
-                    ReservedCopies = table.Column<int>(type: "int", nullable: false),
                     AvailableCopies = table.Column<int>(type: "int", nullable: false),
-                    Observations = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    ReservedCopies = table.Column<int>(type: "int", nullable: false),
                     BookID = table.Column<int>(type: "int", nullable: false),
-                    UserID = table.Column<int>(type: "int", nullable: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Total = table.Column<int>(type: "int", nullable: false),
+                    Active = table.Column<int>(type: "int", nullable: false),
+                    Inactive = table.Column<int>(type: "int", nullable: false),
+                    Observations = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    UserID = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_asp_Inventories", x => x.ID);
+                    table.PrimaryKey("PK_AspNetBookInventories", x => x.ID);
                     table.ForeignKey(
-                        name: "FK_asp_Inventories_AspNetUsers_UserID",
+                        name: "FK_AspNetBookInventories_AspNetBooks_BookID",
+                        column: x => x.BookID,
+                        principalTable: "AspNetBooks",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AspNetBookInventories_AspNetUsers_UserID",
                         column: x => x.UserID,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_asp_Inventories_asp_Books_BookID",
-                        column: x => x.BookID,
-                        principalTable: "asp_Books",
-                        principalColumn: "ID",
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -431,7 +389,7 @@ namespace Unova.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "asp_Bookings",
+                name: "AspNetBookings",
                 columns: table => new
                 {
                     ID = table.Column<int>(type: "int", nullable: false)
@@ -447,23 +405,43 @@ namespace Unova.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_asp_Bookings", x => x.ID);
+                    table.PrimaryKey("PK_AspNetBookings", x => x.ID);
                     table.ForeignKey(
-                        name: "FK_asp_Bookings_AspNetUsers_UserID",
+                        name: "FK_AspNetBookings_AspNetCopies_CopyID",
+                        column: x => x.CopyID,
+                        principalTable: "AspNetCopies",
+                        principalColumn: "ID",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_AspNetBookings_AspNetUsers_UserID",
                         column: x => x.UserID,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_asp_Bookings_asp_Copies_CopyID",
-                        column: x => x.CopyID,
-                        principalTable: "asp_Copies",
-                        principalColumn: "ID",
-                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.InsertData(
-                table: "asp_Languages",
+                table: "AspNetAuthors",
+                columns: new[] { "ID", "Code", "CreatedAt", "FirstName", "IsActive", "LastName", "UpdatedAt" },
+                values: new object[,]
+                {
+                    { 1, "111", new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "Unai", true, "Villar", null },
+                    { 2, "222", new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "Beni", true, "Villar", null },
+                    { 3, "333", new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "Candi", true, "Cabello", null }
+                });
+
+            migrationBuilder.InsertData(
+                table: "AspNetCategories",
+                columns: new[] { "ID", "CreatedAt", "IsActive", "Name", "UpdatedAt" },
+                values: new object[,]
+                {
+                    { 1, new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), true, "Vida", null },
+                    { 2, new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), true, "Amor", null },
+                    { 3, new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), true, "Terror", null }
+                });
+
+            migrationBuilder.InsertData(
+                table: "AspNetLanguages",
                 columns: new[] { "ID", "CreatedAt", "IsActive", "Iso639Code", "Name", "UpdatedAt" },
                 values: new object[,]
                 {
@@ -474,59 +452,91 @@ namespace Unova.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_asp_Bookings_CopyID",
-                table: "asp_Bookings",
+                name: "IX_AspNetAddresses_Code",
+                table: "AspNetAddresses",
+                column: "Code",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetAuthors_Code",
+                table: "AspNetAuthors",
+                column: "Code",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetBookings_CopyID",
+                table: "AspNetBookings",
                 column: "CopyID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_asp_Bookings_UserID",
-                table: "asp_Bookings",
+                name: "IX_AspNetBookings_UserID",
+                table: "AspNetBookings",
                 column: "UserID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_asp_Books_AuthorID",
-                table: "asp_Books",
+                name: "IX_AspNetBookInventories_BookID",
+                table: "AspNetBookInventories",
+                column: "BookID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetBookInventories_UserID",
+                table: "AspNetBookInventories",
+                column: "UserID");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetBooks_AuthorID",
+                table: "AspNetBooks",
                 column: "AuthorID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_asp_Books_CategoryID",
-                table: "asp_Books",
+                name: "IX_AspNetBooks_CategoryID",
+                table: "AspNetBooks",
                 column: "CategoryID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_asp_Centers_EnterpriseID",
-                table: "asp_Centers",
-                column: "EnterpriseID");
+                name: "IX_AspNetBooks_ISBN",
+                table: "AspNetBooks",
+                column: "ISBN",
+                unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_asp_Copies_BookID",
-                table: "asp_Copies",
+                name: "IX_AspNetCategories_Name",
+                table: "AspNetCategories",
+                column: "Name",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetCopies_BookID",
+                table: "AspNetCopies",
                 column: "BookID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_asp_Copies_LocationID",
-                table: "asp_Copies",
+                name: "IX_AspNetCopies_Code",
+                table: "AspNetCopies",
+                column: "Code",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AspNetCopies_LocationID",
+                table: "AspNetCopies",
                 column: "LocationID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_asp_Enterprises_AddressID",
-                table: "asp_Enterprises",
-                column: "AddressID");
+                name: "IX_AspNetLanguages_Iso639Code",
+                table: "AspNetLanguages",
+                column: "Iso639Code",
+                unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_asp_Inventories_BookID",
-                table: "asp_Inventories",
-                column: "BookID");
+                name: "IX_AspNetLocations_Code",
+                table: "AspNetLocations",
+                column: "Code",
+                unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_asp_Inventories_UserID",
-                table: "asp_Inventories",
-                column: "UserID");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_asp_Locations_CenterID",
-                table: "asp_Locations",
-                column: "CenterID");
+                name: "IX_AspNetResources_LanguageID",
+                table: "AspNetResources",
+                column: "LanguageID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",
@@ -561,16 +571,6 @@ namespace Unova.Infrastructure.Migrations
                 column: "NormalizedEmail");
 
             migrationBuilder.CreateIndex(
-                name: "IX_AspNetUsers_CenterID",
-                table: "AspNetUsers",
-                column: "CenterID");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_AspNetUsers_EnterpriseID",
-                table: "AspNetUsers",
-                column: "EnterpriseID");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_AspNetUsers_LanguageID",
                 table: "AspNetUsers",
                 column: "LanguageID");
@@ -587,10 +587,16 @@ namespace Unova.Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "asp_Bookings");
+                name: "AspNetAddresses");
 
             migrationBuilder.DropTable(
-                name: "asp_Inventories");
+                name: "AspNetBookings");
+
+            migrationBuilder.DropTable(
+                name: "AspNetBookInventories");
+
+            migrationBuilder.DropTable(
+                name: "AspNetResources");
 
             migrationBuilder.DropTable(
                 name: "AspNetRoleClaims");
@@ -608,7 +614,7 @@ namespace Unova.Infrastructure.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
-                name: "asp_Copies");
+                name: "AspNetCopies");
 
             migrationBuilder.DropTable(
                 name: "AspNetRoles");
@@ -617,28 +623,19 @@ namespace Unova.Infrastructure.Migrations
                 name: "AspNetUsers");
 
             migrationBuilder.DropTable(
-                name: "asp_Books");
+                name: "AspNetBooks");
 
             migrationBuilder.DropTable(
-                name: "asp_Locations");
+                name: "AspNetLocations");
 
             migrationBuilder.DropTable(
-                name: "asp_Languages");
+                name: "AspNetLanguages");
 
             migrationBuilder.DropTable(
-                name: "asp_Authors");
+                name: "AspNetAuthors");
 
             migrationBuilder.DropTable(
-                name: "asp_Categories");
-
-            migrationBuilder.DropTable(
-                name: "asp_Centers");
-
-            migrationBuilder.DropTable(
-                name: "asp_Enterprises");
-
-            migrationBuilder.DropTable(
-                name: "asp_Addresses");
+                name: "AspNetCategories");
         }
     }
 }
