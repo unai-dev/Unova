@@ -17,7 +17,7 @@ namespace Unova.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -644,54 +644,6 @@ namespace Unova.Infrastructure.Migrations
                     b.ToTable("AspNetLocations", (string)null);
                 });
 
-            modelBuilder.Entity("Unova.Domain.Entities.Product", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<int>("CategoryID")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
-
-                    b.Property<string>("EAN")
-                        .IsRequired()
-                        .HasMaxLength(13)
-                        .HasColumnType("nvarchar(13)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<double>("Price")
-                        .HasPrecision(15, 2)
-                        .HasColumnType("float(15)");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("CategoryID");
-
-                    b.HasIndex("EAN")
-                        .IsUnique();
-
-                    b.ToTable("AspNetProducts", (string)null);
-                });
-
             modelBuilder.Entity("Unova.Domain.Entities.Resource", b =>
                 {
                     b.Property<int>("ID")
@@ -946,17 +898,6 @@ namespace Unova.Infrastructure.Migrations
                     b.Navigation("Location");
                 });
 
-            modelBuilder.Entity("Unova.Domain.Entities.Product", b =>
-                {
-                    b.HasOne("Unova.Domain.Entities.Category", "Category")
-                        .WithMany("Products")
-                        .HasForeignKey("CategoryID")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Category");
-                });
-
             modelBuilder.Entity("Unova.Domain.Entities.Resource", b =>
                 {
                     b.HasOne("Unova.Domain.Entities.Language", "Language")
@@ -994,8 +935,6 @@ namespace Unova.Infrastructure.Migrations
             modelBuilder.Entity("Unova.Domain.Entities.Category", b =>
                 {
                     b.Navigation("Books");
-
-                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("Unova.Domain.Entities.Copy", b =>
