@@ -11,7 +11,6 @@ public class UnovaDbContext : IdentityDbContext<User, IdentityRole<int>, int>
 
     #region DBSETS
     public DbSet<Book> Books => Set<Book>();
-    public DbSet<Product> Products => Set<Product>();
     public DbSet<Author> Authors => Set<Author>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Location> Locations => Set<Location>();
