@@ -44,7 +44,7 @@ public class ResourceController : UnovaController
     }
 
     [HttpGet("rsc/{code}")]
-    public async Task<ActionResult<string>> GetRsc([FromQuery] string code)
+    public async Task<ActionResult<string>> GetRsc([FromRoute] string code)
         => Ok(await _resourceService.GetRsc(code));
 
     [HttpPost]
