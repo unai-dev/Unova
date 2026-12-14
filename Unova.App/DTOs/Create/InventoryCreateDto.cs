@@ -1,6 +1,6 @@
 ﻿namespace Unova.App.DTOs.Create;
 
-public class BookInventoryCreateDto
+public class InventoryCreateDto
 {
     #region Properties
     [StringLength(2000)]

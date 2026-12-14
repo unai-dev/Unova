@@ -9,17 +9,17 @@ using Unova.App.DTOs.Read;
 namespace Unova.API.Controllers;
 
 [Route("api/inventories")]
-public class BookInventoryController : UnovaController
+public class InventoryController : UnovaController
 {
-    private readonly IBookInventoryService _inventoryService;
+    private readonly IInventoryService _inventoryService;
 
-    public BookInventoryController(IBookInventoryService inventoryService)
+    public InventoryController(IInventoryService inventoryService)
     {
         _inventoryService = inventoryService;
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<BookInventoryReadDto>>> Get()
+    public async Task<ActionResult<IEnumerable<InventoryReadDto>>> Get()
     {
         var inventories = await _inventoryService.GetAll();
 
@@ -27,7 +27,7 @@ public class BookInventoryController : UnovaController
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<BookInventoryReadDto>> GetByID(
+    public async Task<ActionResult<InventoryReadDto>> GetByID(
         [FromRoute] int ID)
     {
         var inventory = await _inventoryService.GetByID(ID);
@@ -36,7 +36,7 @@ public class BookInventoryController : UnovaController
     }
 
     [HttpGet("detail/{id:int}")]
-    public async Task<ActionResult<BookInventoryDetailDto>> GetDetail(
+    public async Task<ActionResult<InventoryDetailDto>> GetDetail(
         [FromRoute] int ID)
     {
         var inventory = await _inventoryService.GetDetail(ID);
@@ -45,8 +45,8 @@ public class BookInventoryController : UnovaController
     }
 
     [HttpPost]
-    public async Task<ActionResult<BookInventoryReadDto>> Create(
-        [FromBody] BookInventoryCreateDto dto)
+    public async Task<ActionResult<InventoryReadDto>> Create(
+        [FromBody] InventoryCreateDto dto)
     {
         var inventory = await _inventoryService.Create(dto);
 

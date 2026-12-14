@@ -1,6 +1,6 @@
 ﻿namespace Unova.App.Services;
 
-public class InventoryService : IBookInventoryService
+public class InventoryService : IInventoryService
 {
     #region Fields
     private readonly UnovaDbContext _context;
@@ -18,36 +18,36 @@ public class InventoryService : IBookInventoryService
     #endregion
 
     #region Methods
-    public async Task<IEnumerable<BookInventoryReadDto>> GetAll()
+    public async Task<IEnumerable<InventoryReadDto>> GetAll()
     {
-        var inventories = await _context.BookInventories
+        var inventories = await _context.Inventories
             .AsNoTracking()
             .ToListAsync();
-        return _mapper.Map<IEnumerable<BookInventoryReadDto>>(inventories);
+        return _mapper.Map<IEnumerable<InventoryReadDto>>(inventories);
     }
-    public async Task<BookInventoryReadDto> GetByID(int ID)
+    public async Task<InventoryReadDto> GetByID(int ID)
     {
-        var inventory = await _context.BookInventories
+        var inventory = await _context.Inventories
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El inventario con ID {ID} no existe");
 
-        return _mapper.Map<BookInventoryReadDto>(inventory);
+        return _mapper.Map<InventoryReadDto>(inventory);
     }
 
-    public async Task<BookInventoryDetailDto> GetDetail(int ID)
+    public async Task<InventoryDetailDto> GetDetail(int ID)
     {
-        var inventory = await _context.BookInventories
+        var inventory = await _context.Inventories
             .Include(x => x.Book)
             .Include(x => x.User)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El inventario con ID {ID} no existe");
 
-        return _mapper.Map<BookInventoryDetailDto>(inventory);
+        return _mapper.Map<InventoryDetailDto>(inventory);
     }
 
-    public async Task<BookInventoryReadDto> Create(BookInventoryCreateDto dto)
+    public async Task<InventoryReadDto> Create(InventoryCreateDto dto)
     {
         var book = await _context.Books
             .Include(x => x.Copies)
@@ -56,7 +56,7 @@ public class InventoryService : IBookInventoryService
             ?? throw new NotFoundException($"El libro con ID {dto.BookID} no existe");
 
         var currentUser = await _userService.GetMe();
-        var inventory = _mapper.Map<BookInventory>(dto);
+        var inventory = _mapper.Map<Inventory>(dto);
 
         var totalCopies = book.Copies.Count();
         var inactiveCopies = book.Copies.Count(x => !x.IsActive);
@@ -73,19 +73,19 @@ public class InventoryService : IBookInventoryService
         inventory.ReservedCopies = reservedCopies;
         inventory.UserID = currentUser.ID;
 
-        _context.BookInventories.Add(inventory);
+        _context.Inventories.Add(inventory);
         await _context.SaveChangesAsync();
 
-        return _mapper.Map<BookInventoryReadDto>(inventory);
+        return _mapper.Map<InventoryReadDto>(inventory);
     }
 
     public async Task Delete(int ID)
     {
-        var inventory = await _context.BookInventories
+        var inventory = await _context.Inventories
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El inventario con ID {ID} no existe");
 
-        _context.BookInventories.Remove(inventory);
+        _context.Inventories.Remove(inventory);
         await _context.SaveChangesAsync();
     }
     #endregion

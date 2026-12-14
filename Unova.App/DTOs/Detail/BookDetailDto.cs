@@ -10,6 +10,6 @@ public class BookDetailDto : BookReadDto
 
     public List<CopyReadDto> Copies { get; set; } = new List<CopyReadDto>();
     public List<BookingReadDto> Bookings { get; set; } = new List<BookingReadDto>();
-    public List<BookInventoryReadDto> BookInventories { get; set; } = new List<BookInventoryReadDto>();
+    public List<InventoryReadDto> Inventories { get; set; } = new List<InventoryReadDto>();
     #endregion
 }

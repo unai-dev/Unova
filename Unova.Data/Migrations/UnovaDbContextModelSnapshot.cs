@@ -340,57 +340,6 @@ namespace Unova.Infrastructure.Migrations
                     b.ToTable("AspNetBooks", (string)null);
                 });
 
-            modelBuilder.Entity("Unova.Domain.Entities.BookInventory", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<int>("Active")
-                        .HasColumnType("int");
-
-                    b.Property<int>("AvailableCopies")
-                        .HasColumnType("int");
-
-                    b.Property<int>("BookID")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("Inactive")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Observations")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
-
-                    b.Property<int>("ReservedCopies")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Total")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("UserID")
-                        .HasColumnType("int");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("BookID");
-
-                    b.HasIndex("UserID");
-
-                    b.ToTable("AspNetBookInventories", (string)null);
-                });
-
             modelBuilder.Entity("Unova.Domain.Entities.Booking", b =>
                 {
                     b.Property<int>("ID")
@@ -523,6 +472,57 @@ namespace Unova.Infrastructure.Migrations
                     b.HasIndex("LocationID");
 
                     b.ToTable("AspNetCopies", (string)null);
+                });
+
+            modelBuilder.Entity("Unova.Domain.Entities.Inventory", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
+
+                    b.Property<int>("Active")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AvailableCopies")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BookID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Inactive")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Observations")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("ReservedCopies")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("BookID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("AspNetInventories", (string)null);
                 });
 
             modelBuilder.Entity("Unova.Domain.Entities.Language", b =>
@@ -839,25 +839,6 @@ namespace Unova.Infrastructure.Migrations
                     b.Navigation("Category");
                 });
 
-            modelBuilder.Entity("Unova.Domain.Entities.BookInventory", b =>
-                {
-                    b.HasOne("Unova.Domain.Entities.Book", "Book")
-                        .WithMany("BookInventories")
-                        .HasForeignKey("BookID")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Unova.Domain.Entities.User", "User")
-                        .WithMany("BookInventories")
-                        .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Book");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("Unova.Domain.Entities.Booking", b =>
                 {
                     b.HasOne("Unova.Domain.Entities.Copy", "Copy")
@@ -896,6 +877,25 @@ namespace Unova.Infrastructure.Migrations
                     b.Navigation("Location");
                 });
 
+            modelBuilder.Entity("Unova.Domain.Entities.Inventory", b =>
+                {
+                    b.HasOne("Unova.Domain.Entities.Book", "Book")
+                        .WithMany("Inventories")
+                        .HasForeignKey("BookID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Unova.Domain.Entities.User", "User")
+                        .WithMany("Inventories")
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Unova.Domain.Entities.Resource", b =>
                 {
                     b.HasOne("Unova.Domain.Entities.Language", "Language")
@@ -925,9 +925,9 @@ namespace Unova.Infrastructure.Migrations
 
             modelBuilder.Entity("Unova.Domain.Entities.Book", b =>
                 {
-                    b.Navigation("BookInventories");
-
                     b.Navigation("Copies");
+
+                    b.Navigation("Inventories");
                 });
 
             modelBuilder.Entity("Unova.Domain.Entities.Category", b =>
@@ -954,9 +954,9 @@ namespace Unova.Infrastructure.Migrations
 
             modelBuilder.Entity("Unova.Domain.Entities.User", b =>
                 {
-                    b.Navigation("BookInventories");
-
                     b.Navigation("Bookings");
+
+                    b.Navigation("Inventories");
                 });
 #pragma warning restore 612, 618
         }

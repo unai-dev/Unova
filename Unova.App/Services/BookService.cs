@@ -79,7 +79,7 @@ public class BookService : IBookService
         if (bookHasAnyCopy)
             throw new BadRequestException($"El libro no puede ser eliminado. Tiene copias en la base de datos");
 
-        var bookHasAnyInventory = await _context.BookInventories.AnyAsync(x => x.BookID == ID);
+        var bookHasAnyInventory = await _context.Inventories.AnyAsync(x => x.BookID == ID);
         if (bookHasAnyInventory)
             throw new BadRequestException($"El libro no puede ser eliminado. Tiene inventario en la base de datos");
 

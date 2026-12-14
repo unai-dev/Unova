@@ -1,6 +1,6 @@
 ﻿namespace Unova.App.DTOs.Detail;
 
-public class BookInventoryDetailDto : BookInventoryReadDto
+public class InventoryDetailDto : InventoryReadDto
 {
     #region Related Properties
     public int UserID { get; set; }

@@ -2,10 +2,14 @@
 
 namespace Unova.App.DTOs.Read;
 
-public class BookInventoryReadDto : InventoryReadDto
+public class InventoryReadDto : UnovaDTO
 {
     #region Properties
+    public int Total { get; set; }
+    public int Active { get; set; }
+    public int Inactive { get; set; }
     public int AvailableCopies { get; set; }
     public int ReservedCopies { get; set; }
+    public string? Observations { get; set; }
     #endregion
 }
