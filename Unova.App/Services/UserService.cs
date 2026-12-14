@@ -52,13 +52,15 @@ public class UserService : IUserService
     public async Task<UserDetailDto> GetMe()
     {
         var claim = _accessor.HttpContext?.User.Claims.FirstOrDefault(x => x.Type == "email")
-            ?? throw new BadRequestException("Error al claim de  usuario");
+            ?? throw new BadRequestException("Error al obtener el usuario");
 
         var user = await _userManager.Users
             .Include(x => x.Bookings)
             .Include(x => x.Language)
             .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Email == claim.Value);
+            .FirstOrDefaultAsync(x => x.Email == claim.Value)
+            ?? throw new NotFoundException($"Usuario con email {claim.Value} no encontrado");
+
         return _mapper.Map<UserDetailDto>(user);
     }
 
@@ -77,7 +79,11 @@ public class UserService : IUserService
             throw new NotFoundException($"El lenguaje {dto.LanguageID} no existe");
 
         var user = _mapper.Map<User>(dto);
-        await _userManager.CreateAsync(user, dto.Password);
+        var result = await _userManager.CreateAsync(user, dto.Password);
+
+        if (!result.Succeeded)
+            throw new BadRequestException($"Error al crear el usuario: {string.Join(", ", result.Errors.Select(x => x.Description))}");
+
         return _mapper.Map<UserReadDto>(user);
     }
 

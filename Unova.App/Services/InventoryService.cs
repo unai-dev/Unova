@@ -50,6 +50,7 @@ public class InventoryService : IBookInventoryService
     public async Task<BookInventoryReadDto> Create(BookInventoryCreateDto dto)
     {
         var book = await _context.Books
+            .Include(x => x.Copies)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == dto.BookID)
             ?? throw new NotFoundException($"El libro con ID {dto.BookID} no existe");
@@ -63,7 +64,7 @@ public class InventoryService : IBookInventoryService
         var reservedCopies = await _context.Bookings
             .CountAsync(x => x.Copy!.BookID == dto.BookID
             && x.Status == EBookingStatus.Active);
-        var availableCopies = totalCopies - reservedCopies;
+        var availableCopies = activeCopies - reservedCopies;
 
         inventory.Total = totalCopies;
         inventory.Inactive = inactiveCopies;

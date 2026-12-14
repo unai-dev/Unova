@@ -314,7 +314,7 @@ namespace Unova.Infrastructure.Migrations
                     b.Property<int>("Stock")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
-                        .HasDefaultValue(1);
+                        .HasDefaultValue(0);
 
                     b.Property<string>("Synopsis")
                         .HasMaxLength(255)
@@ -624,9 +624,7 @@ namespace Unova.Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<int>("Limit")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(5);
+                        .HasColumnType("int");
 
                     b.Property<string>("Shelf")
                         .IsRequired()

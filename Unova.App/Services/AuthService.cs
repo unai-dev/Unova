@@ -57,6 +57,9 @@ public class AuthService : IAuthService
         };
 
         var result = await _userManager.CreateAsync(user, dto.Password);
+        if (!result.Succeeded)
+            throw new BadRequestException($"No se pudo crear el usuario {dto.UserName}");
+
         return await GetJwtToken(dto.Email);
     }
 

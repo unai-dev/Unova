@@ -75,9 +75,13 @@ public class BookService : IBookService
         var book = await _context.Books.FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El libro con ID {ID} no existe");
 
-        var bookHasAnyBooking = await _context.Bookings.AnyAsync(x => x.CopyID == ID && x.Status == EBookingStatus.Active);
-        if (bookHasAnyBooking)
-            throw new BadRequestException($"El Libro no puede ser eliminado. Tiene reservas activas");
+        var bookHasAnyCopy = await _context.Copies.AnyAsync(x => x.BookID == ID);
+        if (bookHasAnyCopy)
+            throw new BadRequestException($"El libro no puede ser eliminado. Tiene copias en la base de datos");
+
+        var bookHasAnyInventory = await _context.BookInventories.AnyAsync(x => x.BookID == ID);
+        if (bookHasAnyInventory)
+            throw new BadRequestException($"El libro no puede ser eliminado. Tiene inventario en la base de datos");
 
         _context.Remove(book);
         await _context.SaveChangesAsync();

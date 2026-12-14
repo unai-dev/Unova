@@ -17,6 +17,7 @@ public class LocationCreateDto
     [Required]
     [StringLength(5)]
     public string Column { get; set; } = string.Empty;
+    [Range(1, int.MaxValue)]
     public int Limit { get; set; }
     #endregion
 

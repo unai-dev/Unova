@@ -26,7 +26,7 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
             .IsRequired();
 
         builder.Property(x => x.Stock)
-            .HasDefaultValue(1);
+            .HasDefaultValue(0);
 
         builder.HasOne(x => x.Author)
             .WithMany(x => x.Books)
