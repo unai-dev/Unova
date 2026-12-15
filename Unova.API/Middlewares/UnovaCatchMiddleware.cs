@@ -35,6 +35,8 @@ public class UnovaCatchMiddleware
         {
             NotFoundException => HttpStatusCode.NotFound,
             BadRequestException => HttpStatusCode.BadRequest,
+            ForbiddenException => HttpStatusCode.Forbidden,
+            UnauthorizedAccessException => HttpStatusCode.Unauthorized,
             _ => HttpStatusCode.InternalServerError,
         };
 

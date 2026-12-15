@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 using Unova.API.Controllers.Common;
@@ -30,6 +31,7 @@ public class LanguageController : UnovaController
     public async Task<ActionResult<LanguageDetailDto>> GetDetail(int id) =>
         Ok(await _languageService.GetDetail(id));
 
+    [Authorize(Policy = "admin")]
     [HttpPost]
     public async Task<ActionResult<LanguageReadDto>> Create([FromBody] LanguageCreateDto dto)
     {
@@ -37,6 +39,7 @@ public class LanguageController : UnovaController
         return CreatedAtAction(nameof(GetById), new { id = result.ID }, result);
     }
 
+    [Authorize(Policy = "admin")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
+using System.Security.Claims;
 using System.Text;
 using Unova.API.Middlewares;
 using Unova.App.Contracts;
@@ -35,6 +36,8 @@ builder.Services.AddScoped<ICopyService, CopyService>();
 builder.Services.AddScoped<ILanguageService, LanguageService>();
 builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<IResourceService, ResourceService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 #endregion
 
 #region AUTOMAPPER 
@@ -82,6 +85,22 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
+}
+#endregion
+
+#region FIRST ADMIN
+//Si se configura ADMIN_EMAIL y ese usuario existe, se le asigna el claim admin al arrancar
+var adminEmail = app.Configuration["ADMIN_EMAIL"];
+if (!string.IsNullOrWhiteSpace(adminEmail))
+{
+    using var scope = app.Services.CreateScope();
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+    var adminUser = await userManager.FindByEmailAsync(adminEmail);
+
+    if (adminUser is null)
+        app.Logger.LogWarning("ADMIN_EMAIL {Email} no corresponde a ningun usuario", adminEmail);
+    else if (!(await userManager.GetClaimsAsync(adminUser)).Any(x => x.Type == "admin"))
+        await userManager.AddClaimAsync(adminUser, new Claim("admin", "true"));
 }
 #endregion
 

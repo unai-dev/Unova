@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 using Unova.API.Controllers.Common;
 using Unova.App.Contracts;
@@ -9,6 +10,7 @@ using Unova.App.DTOs.Read;
 namespace Unova.API.Controllers;
 
 [Route("api/inventories")]
+[Authorize(Policy = "admin")]
 public class InventoryController : UnovaController
 {
     private readonly IInventoryService _inventoryService;

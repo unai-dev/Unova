@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 using Unova.API.Controllers.Common;
@@ -32,6 +33,7 @@ public class AuthorController : UnovaController
     public async Task<ActionResult<AuthorDetailDto>> GetDetail([FromRoute] int ID) =>
         Ok(await _authorService.GetDetail(ID));
 
+    [Authorize(Policy = "admin")]
     [HttpPost]
     public async Task<ActionResult<AuthorReadDto>> Post([FromBody] AuthorCreateDto dto)
     {
@@ -39,6 +41,7 @@ public class AuthorController : UnovaController
         return CreatedAtAction(nameof(Get), new { ID = result.ID }, result);
     }
 
+    [Authorize(Policy = "admin")]
     [HttpDelete]
     [Route("{id:int}")]
     public async Task<IActionResult> Delete([FromRoute] int ID)

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 using Unova.API.Controllers.Common;
 using Unova.App.Contracts;
@@ -32,6 +33,7 @@ public class CopyController : UnovaController
     public async Task<ActionResult<CopyDetailDto>> GetDetail([FromRoute] int ID) =>
         Ok(await _copyService.GetDetail(ID));
 
+    [Authorize(Policy = "admin")]
     [HttpPost]
     public async Task<ActionResult<CopyReadDto>> Post([FromBody] CopyCreateDto dto)
     {
@@ -44,6 +46,7 @@ public class CopyController : UnovaController
         );
     }
 
+    [Authorize(Policy = "admin")]
     [HttpDelete]
     [Route("{id:int}")]
     public async Task<IActionResult> Delete([FromRoute] int ID)

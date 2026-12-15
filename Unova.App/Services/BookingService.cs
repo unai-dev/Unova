@@ -11,11 +11,13 @@ public class BookingService : IBookingService
     private readonly UnovaDbContext _context;
     private readonly IMapper _mapper;
     private readonly UserManager<User> _userManager;
+    private readonly ICurrentUserService _currentUser;
     #endregion
 
     #region Constructor
-    public BookingService(UnovaDbContext context, IMapper mapper, UserManager<User> userManager)
+    public BookingService(UnovaDbContext context, IMapper mapper, UserManager<User> userManager, ICurrentUserService currentUser)
     {
+        _currentUser = currentUser;
         _context = context;
         _mapper = mapper;
         _userManager = userManager;
@@ -46,12 +48,16 @@ public class BookingService : IBookingService
         return _mapper.Map<IEnumerable<BookingReadDto>>(bookings);
     }
 
+    public async Task<IEnumerable<BookingReadDto>> GetMine() =>
+        await GetBookingsByUserAsync(_currentUser.UserID);
+
     public async Task<BookingReadDto> GetByID(int ID)
     {
         var booking = await _context.Bookings
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"La reserva con ID {ID} no existe");
+        CheckOwner(booking);
         return _mapper.Map<BookingReadDto>(booking);
     }
 
@@ -63,6 +69,7 @@ public class BookingService : IBookingService
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"La reserva con ID {ID} no existe");
+        CheckOwner(booking);
         return _mapper.Map<BookingDetailDto>(booking);
     }
 
@@ -75,8 +82,10 @@ public class BookingService : IBookingService
             throw new BadRequestException($"El ejemplar con ID {dto.CopyID} no está disponible para reserva");
 
 
-        var userExists = await _userManager.FindByIdAsync(dto.UserID.ToString())
-            ?? throw new NotFoundException($"Usuario con ID {dto.UserID} no existe");
+        //El usuario de la reserva es siempre el del token
+        var userID = _currentUser.UserID;
+        var userExists = await _userManager.FindByIdAsync(userID.ToString())
+            ?? throw new NotFoundException($"Usuario con ID {userID} no existe");
 
         if (dto.StartTime is null) dto.StartTime = DateTime.UtcNow.AddHours(1);
 
@@ -90,6 +99,7 @@ public class BookingService : IBookingService
             throw new BadRequestException($"El ejemplar {dto.CopyID} ya está reservado");
 
         var booking = _mapper.Map<Booking>(dto);
+        booking.UserID = userID;
         //Agregamos los dias que el usuario tiene para recoger el libro(3)
         booking.PickupDeadline = booking.StartTime.AddDays(BOOKING_PICKUPDEADLINE);
 
@@ -102,9 +112,17 @@ public class BookingService : IBookingService
     {
         var booking = await _context.Bookings.FirstOrDefaultAsync(x => x.ID == bookingID)
             ?? throw new NotFoundException($"La reserva con ID {bookingID} no existe");
+        CheckOwner(booking);
 
         _context.Remove(booking);
         await _context.SaveChangesAsync();
+    }
+
+    //Solo el propietario de la reserva o un administrador pueden acceder a ella
+    private void CheckOwner(Booking booking)
+    {
+        if (booking.UserID != _currentUser.UserID && !_currentUser.IsAdmin)
+            throw new ForbiddenException($"No tienes permisos sobre la reserva con ID {booking.ID}");
     }
     #endregion
 }

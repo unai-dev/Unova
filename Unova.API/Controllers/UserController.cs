@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 using Unova.API.Controllers.Common;
 using Unova.App.Contracts;
@@ -18,6 +19,7 @@ public class UserController : UnovaController
         _userService = userService;
     }
 
+    [Authorize(Policy = "admin")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<UserReadDto>>> Get() =>
         Ok(await _userService.GetAll());
@@ -27,16 +29,19 @@ public class UserController : UnovaController
     public async Task<ActionResult<UserReadDto>> GetMe() =>
         Ok(await _userService.GetMe());
 
+    [Authorize(Policy = "admin")]
     [HttpGet]
     [Route("{ID}")]
     public async Task<ActionResult<UserReadDto>> Get([FromRoute] int ID) =>
         Ok(await _userService.GetByID(ID));
 
+    [Authorize(Policy = "admin")]
     [HttpGet]
     [Route("detail/{ID}")]
     public async Task<ActionResult<UserDetailDto>> GetDetail([FromRoute] int ID) =>
         Ok(await _userService.GetDetail(ID));
 
+    [Authorize(Policy = "admin")]
     [HttpPost]
     public async Task<ActionResult<UserReadDto>> Post([FromBody] UserCreateDto dto)
     {
@@ -44,6 +49,7 @@ public class UserController : UnovaController
         return CreatedAtAction(nameof(Get), new { ID = result.ID }, result);
     }
 
+    [Authorize(Policy = "admin")]
     [HttpDelete]
     [Route("{ID}")]
     public async Task<ActionResult> Delete([FromRoute] int ID)

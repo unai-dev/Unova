@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 using Unova.API.Controllers.Common;
 using Unova.App.Contracts;
@@ -18,10 +19,16 @@ public class BookingController : UnovaController
         _bookingService = bookingService;
     }
 
+    [Authorize(Policy = "admin")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<BookingReadDto>>> GetAll()
         => Ok(await _bookingService.GetAll());
 
+    [HttpGet("me")]
+    public async Task<ActionResult<IEnumerable<BookingReadDto>>> GetMine() =>
+        Ok(await _bookingService.GetMine());
+
+    [Authorize(Policy = "admin")]
     [HttpGet("user/{userID}")]
     public async Task<ActionResult<IEnumerable<BookingReadDto>>> GetByUser(int userID) =>
         Ok(await _bookingService.GetBookingsByUserAsync(userID));

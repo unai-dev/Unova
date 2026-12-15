@@ -82,6 +82,10 @@ public class AuthService : IAuthService
         var user = await _userManager.FindByEmailAsync(dto.Email)
             ?? throw new NotFoundException($"El usuario con email {dto.Email} no existe");
 
+        var isAdmin = (await _userManager.GetClaimsAsync(user)).Any(x => x.Type == "admin");
+        if (isAdmin)
+            throw new BadRequestException($"El usuario {dto.Email} ya es administrador");
+
         await _userManager.AddClaimAsync(user, new Claim("admin", "true"));
     }
 
@@ -90,6 +94,15 @@ public class AuthService : IAuthService
         var user = await _userManager.FindByEmailAsync(dto.Email)
             ?? throw new NotFoundException($"El usuario con email {dto.Email} no existe");
 
+        var isAdmin = (await _userManager.GetClaimsAsync(user)).Any(x => x.Type == "admin");
+        if (!isAdmin)
+            throw new BadRequestException($"El usuario {dto.Email} no es administrador");
+
+        //No permitimos quedarnos sin ningun administrador
+        var admins = await _userManager.GetUsersForClaimAsync(new Claim("admin", "true"));
+        if (admins.Count <= 1)
+            throw new BadRequestException("No se puede quitar el ultimo administrador");
+
         await _userManager.RemoveClaimAsync(user, new Claim("admin", "true"));
     }
     #endregion
@@ -97,10 +110,14 @@ public class AuthService : IAuthService
     #region GetJwtToken
     private async Task<AuthResponse> GetJwtToken(string email)
     {
-        var claims = new List<Claim> { new Claim("email", email) };
-
         var user = await _userManager.FindByEmailAsync(email)
             ?? throw new BadRequestException($"El email {email} no figura en nuestra base de datos");
+
+        var claims = new List<Claim>
+        {
+            new Claim("email", email),
+            new Claim("userID", user.Id.ToString())
+        };
         var claimsDB = await _userManager.GetClaimsAsync(user);
         claims.AddRange(claimsDB);
 

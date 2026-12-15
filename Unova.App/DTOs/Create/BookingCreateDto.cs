@@ -7,7 +7,6 @@ public class BookingCreateDto
     #endregion
 
     #region Related properties
-    public int UserID { get; set; }
     public int CopyID { get; set; }
     #endregion
 }

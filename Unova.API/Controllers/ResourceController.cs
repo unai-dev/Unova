@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 using Unova.API.Controllers.Common;
 using Unova.App.DTOs.Create;
@@ -47,6 +48,7 @@ public class ResourceController : UnovaController
     public async Task<ActionResult<string>> GetRsc([FromRoute] string code)
         => Ok(await _resourceService.GetRsc(code));
 
+    [Authorize(Policy = "admin")]
     [HttpPost]
     public async Task<ActionResult<ResourceReadDto>> Create(
         [FromBody] ResourceCreateDto dto)
@@ -59,6 +61,7 @@ public class ResourceController : UnovaController
             resource);
     }
 
+    [Authorize(Policy = "admin")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(
         [FromRoute] int ID)
