@@ -19,7 +19,6 @@ public class UserController : UnovaController
         _userService = userService;
     }
 
-    [Authorize(Policy = "admin")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<UserReadDto>>> Get() =>
         Ok(await _userService.GetAll());
@@ -55,6 +54,15 @@ public class UserController : UnovaController
     public async Task<ActionResult> Delete([FromRoute] int ID)
     {
         await _userService.Delete(ID);
+        return NoContent();
+    }
+
+    [Authorize(Policy = "admin")]
+    [HttpPost]
+    [Route("reactivate/{ID}")]
+    public async Task<IActionResult> Reactivate([FromRoute] int ID)
+    {
+        await _userService.Reactivate(ID);
         return NoContent();
     }
 }

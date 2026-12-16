@@ -10,9 +10,11 @@ public class UserService : IUserService
     private readonly IMapper _mapper;
     private readonly IHttpContextAccessor _accessor;
     private readonly UnovaDbContext _context;
+    private readonly ICurrentUserService _currentUser;
 
-    public UserService(UserManager<User> userManager, IMapper mapper, IHttpContextAccessor accessor, UnovaDbContext context)
+    public UserService(UserManager<User> userManager, IMapper mapper, IHttpContextAccessor accessor, UnovaDbContext context, ICurrentUserService currentUser)
     {
+        _currentUser = currentUser;
         _userManager = userManager;
         _mapper = mapper;
         _accessor = accessor;
@@ -21,9 +23,13 @@ public class UserService : IUserService
 
     public async Task<IEnumerable<UserReadDto>> GetAll()
     {
-        var users = await _userManager.Users
-            .AsNoTracking()
-            .ToListAsync();
+        var query = _userManager.Users.AsNoTracking();
+
+        //Un usuario general solo ve los usuarios activos, un administrador ve todos
+        if (!_currentUser.IsAdmin)
+            query = query.Where(x => x.IsActive);
+
+        var users = await query.ToListAsync();
         return _mapper.Map<IEnumerable<UserReadDto>>(users);
     }
 
@@ -111,5 +117,21 @@ public class UserService : IUserService
         var result = await _userManager.UpdateAsync(user);
         if (!result.Succeeded)
             throw new BadRequestException($"No se pudo dar de baja el usuario: {string.Join(", ", result.Errors.Select(x => x.Description))}");
+    }
+
+    public async Task Reactivate(int ID)
+    {
+        var user = await _userManager.FindByIdAsync(ID.ToString())
+            ?? throw new NotFoundException($"El usuario con ID {ID} no existe");
+
+        if (user.IsActive)
+            throw new BadRequestException($"El usuario con ID {ID} ya está activo");
+
+        user.IsActive = true;
+        user.UpdatedAt = DateTime.UtcNow;
+
+        var result = await _userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+            throw new BadRequestException($"No se pudo reactivar el usuario: {string.Join(", ", result.Errors.Select(x => x.Description))}");
     }
 }
