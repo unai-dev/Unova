@@ -6,6 +6,7 @@ using Scalar.AspNetCore;
 using System.Security.Claims;
 using System.Text;
 using Unova.API.Middlewares;
+using Unova.App.BackgroundServices;
 using Unova.App.Contracts;
 using Unova.App.MappingProfiles.Common;
 using Unova.App.Services;
@@ -34,6 +35,7 @@ builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<IResourceService, ResourceService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+builder.Services.AddHostedService<BookingExpirationService>();
 
 builder.Services.AddAutoMapper(cfg => { }, typeof(UnovaProfile<,,,>));
 

@@ -1,10 +1,10 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
 
 namespace Unova.App.Services;
 
 public class BookingService : IBookingService
 {
-    public const int BOOKINGS_LIMIT = 2;
     public const int BOOKING_PICKUPDEADLINE = 3;
 
     private readonly UnovaDbContext _context;
@@ -87,7 +87,15 @@ public class BookingService : IBookingService
         if (dto.StartTime < DateTime.UtcNow || dto.StartTime > DateTime.UtcNow.AddMonths(1))
             throw new BadRequestException($"La fecha de inicio debe estar entre la fecha actual y un mes después");
 
-        //Validamos stock, si el total de reservas activas da el total, lanzamos badrequest
+        //Caducamos aqui la reserva vencida de este ejemplar, por si el servicio de caducidad aun no ha pasado
+        var now = DateTime.UtcNow;
+        await _context.Bookings
+            .Where(x => x.CopyID == dto.CopyID && x.Status == EBookingStatus.Active && x.PickupDeadline < now)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.Status, EBookingStatus.Expired)
+                .SetProperty(x => x.UpdatedAt, now));
+
+        //Si el ejemplar ya tiene una reserva activa, lanzamos badrequest
         var activeBooking = await _context.Bookings
             .AnyAsync(x => x.CopyID == dto.CopyID && x.Status == EBookingStatus.Active);
         if (activeBooking)
@@ -99,7 +107,17 @@ public class BookingService : IBookingService
         booking.PickupDeadline = booking.StartTime.AddDays(BOOKING_PICKUPDEADLINE);
 
         _context.Add(booking);
-        await _context.SaveChangesAsync();
+
+        //El indice unico de reservas activas por ejemplar frena dos peticiones simultaneas
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            throw new BadRequestException($"El ejemplar con ID {dto.CopyID} ya está reservado");
+        }
+
         return _mapper.Map<BookingReadDto>(booking);
     }
 

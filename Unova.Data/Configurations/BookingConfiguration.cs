@@ -26,5 +26,10 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
             .WithMany(x => x.Bookings)
             .HasForeignKey(x => x.CopyID)
             .OnDelete(DeleteBehavior.Restrict);
+
+        //Un ejemplar solo puede tener una reserva activa a la vez
+        builder.HasIndex(x => x.CopyID)
+            .IsUnique()
+            .HasFilter($"[Status] = {(int)Unova.Domain.EBookingStatus.Active}");
     }
 }

@@ -374,7 +374,9 @@ namespace Unova.Infrastructure.Migrations
 
                     b.HasKey("ID");
 
-                    b.HasIndex("CopyID");
+                    b.HasIndex("CopyID")
+                        .IsUnique()
+                        .HasFilter("[Status] = 2");
 
                     b.HasIndex("UserID");
 
