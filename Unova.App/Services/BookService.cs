@@ -49,11 +49,11 @@ public class BookService : IBookService
     {
         var bookExists = await _context.Books.AnyAsync(x => x.ISBN.Equals(dto.ISBN));
         if (bookExists)
-            throw new BadRequestException($"El libro con ISBN {dto.ISBN} ya figura en nuestra base de datos");
+            throw new BadRequestException($"Ya existe un libro con el ISBN {dto.ISBN}");
 
         var categoryExists = await _context.Categories.AnyAsync(x => x.ID == dto.CategoryID);
         if (!categoryExists)
-            throw new NotFoundException($"La categoria con ID {dto.CategoryID} no existe");
+            throw new NotFoundException($"La categoría con ID {dto.CategoryID} no existe");
 
         var authorExists = await _context.Authors.AnyAsync(x => x.ID == dto.AuthorID);
         if (!authorExists)
@@ -61,7 +61,7 @@ public class BookService : IBookService
 
         //Si la fecha es mayor a la fecha actual, lanzamos badrequest
         if (dto.PublicationAt > DateTime.UtcNow)
-            throw new BadRequestException($"La fecha de publicacion es invalida. No puede ser mayor a la actual");
+            throw new BadRequestException($"La fecha de publicación no puede ser posterior a la fecha actual");
 
         var book = _mapper.Map<Book>(dto);
 
@@ -77,11 +77,11 @@ public class BookService : IBookService
 
         var bookHasAnyCopy = await _context.Copies.AnyAsync(x => x.BookID == ID);
         if (bookHasAnyCopy)
-            throw new BadRequestException($"El libro no puede ser eliminado. Tiene copias en la base de datos");
+            throw new BadRequestException($"No se puede eliminar el libro con ID {ID} porque tiene ejemplares asociados");
 
         var bookHasAnyInventory = await _context.Inventories.AnyAsync(x => x.BookID == ID);
         if (bookHasAnyInventory)
-            throw new BadRequestException($"El libro no puede ser eliminado. Tiene inventario en la base de datos");
+            throw new BadRequestException($"No se puede eliminar el libro con ID {ID} porque tiene inventarios asociados");
 
         _context.Remove(book);
         await _context.SaveChangesAsync();

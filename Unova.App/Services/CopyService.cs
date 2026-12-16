@@ -51,11 +51,11 @@ public class CopyService : ICopyService
         if (!bookExists)
             throw new NotFoundException($"El libro con ID {dto.BookID} no existe");
 
-        // Validar que no existe un ejemplar duplicado con el mismo código para el mismo l  ibro
+        // Validar que no existe un ejemplar duplicado con el mismo código
         var copyExists = await _context.Copies
             .AnyAsync(x => x.Code.Equals(dto.Code));
         if (copyExists)
-            throw new BadRequestException($"Ya existe un ejemplar con el código '{dto.Code}' para el libro con ID {dto.BookID}");
+            throw new BadRequestException($"Ya existe un ejemplar con el código {dto.Code}");
 
         var location = await _context.Locations.FirstOrDefaultAsync(x => x.ID == dto.LocationID)
             ?? throw new NotFoundException($"La ubicación con ID {dto.LocationID} no existe");
@@ -81,7 +81,7 @@ public class CopyService : ICopyService
         var copyHasBooking = await _context.Bookings.AnyAsync(x => x.CopyID == ID);
 
         if (copyHasBooking)
-            throw new BadRequestException($"El ejemplar con ID {ID} no puede ser eliminado porque tiene reservas asociadas");
+            throw new BadRequestException($"No se puede eliminar el ejemplar con ID {ID} porque tiene reservas asociadas");
 
         _context.Remove(copy);
         await _context.SaveChangesAsync();

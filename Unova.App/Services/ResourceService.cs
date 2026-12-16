@@ -26,7 +26,7 @@ public class ResourceService : IResourceService
         var resource = await _context.Resources
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Resource with ID {ID} not found.");
+            ?? throw new NotFoundException($"El recurso con ID {ID} no existe");
 
         return _mapper.Map<ResourceReadDto>(resource);
     }
@@ -37,7 +37,7 @@ public class ResourceService : IResourceService
             .Include(x => x.Language)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Resource with ID {ID} not found.");
+            ?? throw new NotFoundException($"El recurso con ID {ID} no existe");
 
         return _mapper.Map<ResourceDetailDto>(resource);
     }
@@ -49,7 +49,7 @@ public class ResourceService : IResourceService
 
         var rsc = await _context.Resources
             .FirstOrDefaultAsync(x => x.Code == code && x.LanguageID == language)
-            ?? throw new NotFoundException($"Resource with code {code} and languageid {language} not found.");
+            ?? throw new NotFoundException($"No existe el recurso con código {code} para el idioma con ID {language}");
 
         return rsc.Text;
     }
@@ -60,12 +60,12 @@ public class ResourceService : IResourceService
             .AnyAsync(x => x.Code == dto.Code && x.LanguageID == dto.LanguageID);
 
         if (resourceExists)
-            throw new BadRequestException($"Resource with code '{dto.Code}' already exists for the specified language.");
+            throw new BadRequestException($"Ya existe un recurso con el código {dto.Code} para el idioma con ID {dto.LanguageID}");
 
         var languageExists = await _context.Languages
             .AnyAsync(x => x.ID == dto.LanguageID);
         if (!languageExists)
-            throw new BadRequestException($"El idioma con ID '{dto.LanguageID}' no existe.");
+            throw new BadRequestException($"El idioma con ID {dto.LanguageID} no existe");
 
         var resource = _mapper.Map<Resource>(dto);
 
@@ -79,7 +79,7 @@ public class ResourceService : IResourceService
     {
         var resource = await _context.Resources
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Resource with ID {ID} not found.");
+            ?? throw new NotFoundException($"El recurso con ID {ID} no existe");
 
         _context.Resources.Remove(resource);
         await _context.SaveChangesAsync();

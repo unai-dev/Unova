@@ -36,17 +36,17 @@ public class AuthService : IAuthService
         //Si el email ya consta en la base de datos, lanzamos badrequest
         var emailUnique = await _userManager.FindByEmailAsync(dto.Email);
         if (emailUnique is not null)
-            throw new BadRequestException($"El email {dto.Email} ya pertenece a nuestro sistema");
+            throw new BadRequestException($"El email {dto.Email} ya está registrado");
 
         //Si el CIF ya consta en la base de datos, lanzamos badrequest
         var cifUnique = await _userManager.Users.AnyAsync(x => x.CIF.Equals(dto.CIF));
         if (cifUnique)
-            throw new BadRequestException($"El CIF {dto.CIF} ya esta en uso");
+            throw new BadRequestException($"El CIF {dto.CIF} ya está registrado");
 
         var languageExists = await _context.Languages.AnyAsync(x => x.ID == dto.LanguageID);
 
         if (!languageExists)
-            throw new NotFoundException($"El idioma indicado no existe.");
+            throw new NotFoundException($"El idioma con ID {dto.LanguageID} no existe");
 
         var user = new User
         {
@@ -66,13 +66,13 @@ public class AuthService : IAuthService
     public async Task<AuthResponse> Login(LoginDto dto)
     {
         var user = await _userManager.FindByEmailAsync(dto.Email)
-            ?? throw new NotFoundException($"El usuario {dto.Email} no existe");
+            ?? throw new NotFoundException($"El usuario con email {dto.Email} no existe");
 
         //Verificamos credenciales
         var result = await _signInManager.CheckPasswordSignInAsync(user, dto.Password, false);
 
         if (!result.Succeeded)
-            throw new BadRequestException("La contraseña proporcionada no es valida");
+            throw new BadRequestException("La contraseña no es válida");
 
         return await GetJwtToken(dto.Email);
     }
@@ -101,7 +101,7 @@ public class AuthService : IAuthService
         //No permitimos quedarnos sin ningun administrador
         var admins = await _userManager.GetUsersForClaimAsync(new Claim("admin", "true"));
         if (admins.Count <= 1)
-            throw new BadRequestException("No se puede quitar el ultimo administrador");
+            throw new BadRequestException("No se puede quitar el último administrador");
 
         await _userManager.RemoveClaimAsync(user, new Claim("admin", "true"));
     }
@@ -111,7 +111,7 @@ public class AuthService : IAuthService
     private async Task<AuthResponse> GetJwtToken(string email)
     {
         var user = await _userManager.FindByEmailAsync(email)
-            ?? throw new BadRequestException($"El email {email} no figura en nuestra base de datos");
+            ?? throw new BadRequestException($"El usuario con email {email} no existe");
 
         var claims = new List<Claim>
         {

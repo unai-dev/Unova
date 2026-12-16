@@ -29,7 +29,7 @@ public class LocationService : ILocationService
         var location = await _context.Locations
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"La localizacion con ID {ID} no existe");
+            ?? throw new NotFoundException($"La ubicación con ID {ID} no existe");
         return _mapper.Map<LocationReadDto>(location);
     }
 
@@ -53,7 +53,7 @@ public class LocationService : ILocationService
         var existsLocation = await _context.Locations.AnyAsync(x => x.Code.Equals(dto.Code));
 
         if (existsLocation)
-            throw new BadRequestException($"Ya existe la localizacion introducida");
+            throw new BadRequestException($"Ya existe una ubicación con el código {dto.Code}");
 
         var location = _mapper.Map<Location>(dto);
         _context.Add(location);
@@ -64,14 +64,14 @@ public class LocationService : ILocationService
     public async Task Delete(int ID)
     {
         if (ID == 1)
-            throw new BadRequestException($"La localizacion con ID {ID} no puede ser eliminada. Esta controla una localizacion 'ausente'");
+            throw new BadRequestException($"No se puede eliminar la ubicación con ID {ID} porque es la ubicación de ejemplares ausentes");
 
         var location = await _context.Locations.FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"La localizacion con ID {ID} no existe");
+            ?? throw new NotFoundException($"La ubicación con ID {ID} no existe");
 
         var locationHasAnyCopy = await _context.Copies.AnyAsync(x => x.LocationID == ID);
         if (locationHasAnyCopy)
-            throw new BadRequestException($"La localizacion con ID {ID} no puede ser eliminada. Esta controla una o varias copias");
+            throw new BadRequestException($"No se puede eliminar la ubicación con ID {ID} porque tiene ejemplares asociados");
 
         _context.Remove(location);
         await _context.SaveChangesAsync();

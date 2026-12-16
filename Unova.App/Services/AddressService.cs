@@ -29,7 +29,7 @@ public class AddressService : IAddressService
         var address = await _context.Addresses
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Address with ID {ID} not found");
+            ?? throw new NotFoundException($"La dirección con ID {ID} no existe");
 
         return _mapper.Map<AddressReadDto>(address);
     }
@@ -39,7 +39,7 @@ public class AddressService : IAddressService
         var address = await _context.Addresses
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Address with ID {ID} not found");
+            ?? throw new NotFoundException($"La dirección con ID {ID} no existe");
 
         return _mapper.Map<AddressDetailDto>(address);
     }
@@ -50,7 +50,7 @@ public class AddressService : IAddressService
             .AnyAsync(x => x.Code.Equals(dto.Code));
 
         if (addressExists)
-            throw new BadRequestException($"Address with code {dto.Code} already exists in DB");
+            throw new BadRequestException($"Ya existe una dirección con el código {dto.Code}");
 
         var address = _mapper.Map<Address>(dto);
 
@@ -64,7 +64,7 @@ public class AddressService : IAddressService
     {
         var address = await _context.Addresses
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Address with ID {ID} not found");
+            ?? throw new NotFoundException($"La dirección con ID {ID} no existe");
 
         _context.Addresses.Remove(address);
         await _context.SaveChangesAsync();

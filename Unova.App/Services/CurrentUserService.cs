@@ -23,7 +23,7 @@ public class CurrentUserService : ICurrentUserService
     //El ID se lee del token, nunca del body de la peticion
     public int UserID => int.TryParse(User.FindFirstValue("userID"), out var ID)
         ? ID
-        : throw new UnauthorizedAccessException("El token no contiene el usuario, vuelve a iniciar sesion");
+        : throw new UnauthorizedAccessException("El token no contiene el usuario. Vuelve a iniciar sesión");
 
     public bool IsAdmin => User.HasClaim(x => x.Type == "admin");
     #endregion

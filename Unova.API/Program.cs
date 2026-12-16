@@ -98,7 +98,7 @@ if (!string.IsNullOrWhiteSpace(adminEmail))
     var adminUser = await userManager.FindByEmailAsync(adminEmail);
 
     if (adminUser is null)
-        app.Logger.LogWarning("ADMIN_EMAIL {Email} no corresponde a ningun usuario", adminEmail);
+        app.Logger.LogWarning("ADMIN_EMAIL {Email} no corresponde a ningún usuario", adminEmail);
     else if (!(await userManager.GetClaimsAsync(adminUser)).Any(x => x.Type == "admin"))
         await userManager.AddClaimAsync(adminUser, new Claim("admin", "true"));
 }

@@ -52,7 +52,7 @@ public class LanguageService : ILanguageService
         var existsLanguage = await _context.Languages
             .AnyAsync(x => x.Iso639Code.Equals(dto.Iso639Code));
         if (existsLanguage)
-            throw new BadRequestException($"Ya existe un idioma con el codigo introducido");
+            throw new BadRequestException($"Ya existe un idioma con el código {dto.Iso639Code}");
 
         var language = _mapper.Map<Language>(dto);
         _context.Add(language);

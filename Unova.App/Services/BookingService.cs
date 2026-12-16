@@ -79,24 +79,24 @@ public class BookingService : IBookingService
             ?? throw new NotFoundException($"El ejemplar con ID {dto.CopyID} no existe");
 
         if (!copy.IsActive)
-            throw new BadRequestException($"El ejemplar con ID {dto.CopyID} no está disponible para reserva");
+            throw new BadRequestException($"El ejemplar con ID {dto.CopyID} no está disponible para reservar");
 
 
         //El usuario de la reserva es siempre el del token
         var userID = _currentUser.UserID;
         var userExists = await _userManager.FindByIdAsync(userID.ToString())
-            ?? throw new NotFoundException($"Usuario con ID {userID} no existe");
+            ?? throw new NotFoundException($"El usuario con ID {userID} no existe");
 
         if (dto.StartTime is null) dto.StartTime = DateTime.UtcNow.AddHours(1);
 
         if (dto.StartTime < DateTime.UtcNow || dto.StartTime > DateTime.UtcNow.AddMonths(1))
-            throw new BadRequestException($"La fecha de inicio no puede ser menor a la fecha actual o mayor a un mes");
+            throw new BadRequestException($"La fecha de inicio debe estar entre la fecha actual y un mes después");
 
         //Validamos stock, si el total de reservas activas da el total, lanzamos badrequest
         var activeBooking = await _context.Bookings
             .AnyAsync(x => x.CopyID == dto.CopyID && x.Status == EBookingStatus.Active);
         if (activeBooking)
-            throw new BadRequestException($"El ejemplar {dto.CopyID} ya está reservado");
+            throw new BadRequestException($"El ejemplar con ID {dto.CopyID} ya está reservado");
 
         var booking = _mapper.Map<Booking>(dto);
         booking.UserID = userID;

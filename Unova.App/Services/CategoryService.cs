@@ -29,7 +29,7 @@ public class CategoryService : ICategoryService
         var category = await _context.Categories
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID) ??
-            throw new NotFoundException("Categoria no econtrada");
+            throw new NotFoundException($"La categoría con ID {ID} no existe");
         return _mapper.Map<CategoryReadDto>(category);
     }
 
@@ -39,7 +39,7 @@ public class CategoryService : ICategoryService
             .Include(x => x.Books)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID) ??
-            throw new NotFoundException("Categoria no econtrada");
+            throw new NotFoundException($"La categoría con ID {ID} no existe");
         return _mapper.Map<CategoryDetailDto>(category);
     }
 
@@ -47,7 +47,7 @@ public class CategoryService : ICategoryService
     {
         var categoryExists = await _context.Categories.AnyAsync(x => x.Name.Equals(dto.Name));
         if (categoryExists)
-            throw new BadRequestException($"La categoria {dto.Name} ya existe");
+            throw new BadRequestException($"Ya existe una categoría con el nombre {dto.Name}");
 
         var category = _mapper.Map<Category>(dto);
 
@@ -60,11 +60,11 @@ public class CategoryService : ICategoryService
     public async Task Delete(int ID)
     {
         var category = await _context.Categories.FirstOrDefaultAsync(x => x.ID == ID) ??
-            throw new NotFoundException("Categoria no encontrada");
+            throw new NotFoundException($"La categoría con ID {ID} no existe");
 
         var categoryHasAnyBook = await _context.Books.AnyAsync(x => x.CategoryID == ID);
         if (categoryHasAnyBook)
-            throw new BadRequestException($"La categoria no puede ser eliminada. Esta relacionada con algun libro");
+            throw new BadRequestException($"No se puede eliminar la categoría con ID {ID} porque tiene libros asociados");
 
         _context.Remove(category);
         await _context.SaveChangesAsync();

@@ -31,7 +31,7 @@ public class AuthorService : IAuthorService
         var author = await _context.Authors
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID) ??
-            throw new NotFoundException($"Autor con ID {ID} no encontrado");
+            throw new NotFoundException($"El autor con ID {ID} no existe");
         return _mapper.Map<AuthorReadDto>(author);
     }
 
@@ -41,7 +41,7 @@ public class AuthorService : IAuthorService
             .Include(x => x.Books)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
-            ?? throw new NotFoundException($"Autor con ID {ID} no encontrado");
+            ?? throw new NotFoundException($"El autor con ID {ID} no existe");
 
         return _mapper.Map<AuthorDetailDto>(author);
     }
@@ -51,7 +51,7 @@ public class AuthorService : IAuthorService
         var authorExists = await _context.Authors
             .AnyAsync(x => x.Code.Equals(dto.Code));
         if (authorExists)
-            throw new BadRequestException($"El autor con codigo {dto.Code} ya existe");
+            throw new BadRequestException($"Ya existe un autor con el código {dto.Code}");
 
         var author = _mapper.Map<Author>(dto);
         _context.Add(author);
@@ -63,11 +63,11 @@ public class AuthorService : IAuthorService
     public async Task Delete(int ID)
     {
         var author = await _context.Authors.FirstOrDefaultAsync(x => x.ID == ID) ??
-            throw new NotFoundException($"Autor con ID {ID} no encontrado");
+            throw new NotFoundException($"El autor con ID {ID} no existe");
 
         var authorHaveAnyBook = await _context.Books.AnyAsync(x => x.AuthorID == ID);
         if (authorHaveAnyBook)
-            throw new BadRequestException($"El autor no puede ser eliminado. Tiene libros asignados");
+            throw new BadRequestException($"No se puede eliminar el autor con ID {ID} porque tiene libros asociados");
 
         _context.Remove(author);
         await _context.SaveChangesAsync();

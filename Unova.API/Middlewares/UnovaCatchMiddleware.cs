@@ -24,7 +24,7 @@ public class UnovaCatchMiddleware
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Excepcion capturada en el middleware global");
+            _logger.LogError(ex, "Excepción capturada en el middleware global");
             await HandleExceptionAsync(context, ex);
         }
     }
