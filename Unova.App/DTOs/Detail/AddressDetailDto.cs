@@ -2,6 +2,4 @@
 
 public class AddressDetailDto : AddressReadDto
 {
-    #region Related Properties
-    #endregion
 }

@@ -2,7 +2,6 @@ namespace Unova.App.DTOs.Create;
 
 public class UserCreateDto
 {
-    #region Properties
     [Required]
     [EmailAddress]
     public string Email { get; set; } = string.Empty;
@@ -14,9 +13,6 @@ public class UserCreateDto
     [Required]
     [StringLength(25)]
     public string UserName { get; set; } = string.Empty;
-    #endregion
 
-    #region Related Properties
     public int LanguageID { get; set; }
-    #endregion
 }

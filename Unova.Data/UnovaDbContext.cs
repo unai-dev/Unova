@@ -5,11 +5,8 @@ namespace Unova.Infrastructure;
 
 public class UnovaDbContext : IdentityDbContext<User, IdentityRole<int>, int>
 {
-    #region NEW
     public UnovaDbContext(DbContextOptions<UnovaDbContext> options) : base(options) { }
-    #endregion
 
-    #region DBSETS
     public DbSet<Book> Books => Set<Book>();
     public DbSet<Author> Authors => Set<Author>();
     public DbSet<Category> Categories => Set<Category>();
@@ -20,16 +17,11 @@ public class UnovaDbContext : IdentityDbContext<User, IdentityRole<int>, int>
     public DbSet<Language> Languages => Set<Language>();
     public DbSet<Inventory> Inventories => Set<Inventory>();
     public DbSet<Resource> Resources => Set<Resource>();
-    #endregion
 
-    #region OnModelCreating
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
-        #region Entity Configurations
         builder.ApplyConfigurationsFromAssembly(typeof(UnovaDbContext).Assembly);
-        #endregion
     }
-    #endregion
 }

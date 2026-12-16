@@ -11,14 +11,11 @@ namespace Unova.App.Services;
 
 public class AuthService : IAuthService
 {
-    #region Fields
     private readonly UserManager<User> _userManager;
     private readonly SignInManager<User> _signInManager;
     private readonly IConfiguration _configuration;
     private readonly UnovaDbContext _context;
-    #endregion
 
-    #region Constructor
     public AuthService(UserManager<User> userManager,
         SignInManager<User> signInManager,
         IConfiguration configuration, UnovaDbContext context)
@@ -28,9 +25,7 @@ public class AuthService : IAuthService
         _configuration = configuration;
         _context = context;
     }
-    #endregion
 
-    #region Methods
     public async Task<AuthResponse> Register(UserCreateDto dto)
     {
         //Si el email ya consta en la base de datos, lanzamos badrequest
@@ -105,9 +100,7 @@ public class AuthService : IAuthService
 
         await _userManager.RemoveClaimAsync(user, new Claim("admin", "true"));
     }
-    #endregion
 
-    #region GetJwtToken
     private async Task<AuthResponse> GetJwtToken(string email)
     {
         var user = await _userManager.FindByEmailAsync(email)
@@ -137,5 +130,4 @@ public class AuthService : IAuthService
 
         return new AuthResponse(generatedToken, expiration);
     }
-    #endregion
 }

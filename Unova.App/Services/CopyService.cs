@@ -2,20 +2,15 @@ namespace Unova.App.Services;
 
 public class CopyService : ICopyService
 {
-    #region Fields
     private readonly IMapper _mapper;
     private readonly UnovaDbContext _context;
-    #endregion
 
-    #region Constructor
     public CopyService(IMapper mapper, UnovaDbContext context)
     {
         _mapper = mapper;
         _context = context;
     }
-    #endregion
 
-    #region Methods
     public async Task<IEnumerable<CopyReadDto>> GetAll()
     {
         var copies = await _context.Copies
@@ -86,5 +81,4 @@ public class CopyService : ICopyService
         _context.Remove(copy);
         await _context.SaveChangesAsync();
     }
-    #endregion
 }

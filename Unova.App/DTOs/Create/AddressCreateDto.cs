@@ -2,8 +2,6 @@
 
 public class AddressCreateDto
 {
-    #region Properties
-
     [Required]
     [StringLength(55)]
     public string Code { get; set; } = string.Empty;
@@ -30,6 +28,4 @@ public class AddressCreateDto
     [Required]
     [StringLength(255)]
     public string Country { get; set; } = string.Empty;
-
-    #endregion
 }

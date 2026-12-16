@@ -4,7 +4,6 @@ namespace Unova.App.Services;
 
 public class BookingService : IBookingService
 {
-    #region Fields
     public const int BOOKINGS_LIMIT = 2;
     public const int BOOKING_PICKUPDEADLINE = 3;
 
@@ -12,9 +11,7 @@ public class BookingService : IBookingService
     private readonly IMapper _mapper;
     private readonly UserManager<User> _userManager;
     private readonly ICurrentUserService _currentUser;
-    #endregion
 
-    #region Constructor
     public BookingService(UnovaDbContext context, IMapper mapper, UserManager<User> userManager, ICurrentUserService currentUser)
     {
         _currentUser = currentUser;
@@ -22,9 +19,7 @@ public class BookingService : IBookingService
         _mapper = mapper;
         _userManager = userManager;
     }
-    #endregion
 
-    #region Methods
     public async Task<IEnumerable<BookingReadDto>> GetAll()
     {
         var bookings = await _context.Bookings
@@ -124,5 +119,4 @@ public class BookingService : IBookingService
         if (booking.UserID != _currentUser.UserID && !_currentUser.IsAdmin)
             throw new ForbiddenException($"No tienes permisos sobre la reserva con ID {booking.ID}");
     }
-    #endregion
 }

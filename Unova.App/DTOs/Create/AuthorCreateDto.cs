@@ -2,8 +2,6 @@ namespace Unova.App.DTOs.Create;
 
 public class AuthorCreateDto
 {
-    #region Properties
-
     [Required]
     [StringLength(55)]
     public string Code { get; set; } = string.Empty;
@@ -14,5 +12,4 @@ public class AuthorCreateDto
     [Required]
     [StringLength(55)]
     public string LastName { get; set; } = string.Empty;
-    #endregion
 }
