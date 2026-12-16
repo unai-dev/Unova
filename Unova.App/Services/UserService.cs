@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using System.Security.Claims;
 
 namespace Unova.App.Services;
 
@@ -87,10 +88,28 @@ public class UserService : IUserService
         var user = await _userManager.FindByIdAsync(ID.ToString())
             ?? throw new NotFoundException($"El usuario con ID {ID} no existe");
 
+        if (!user.IsActive)
+            throw new BadRequestException($"El usuario con ID {ID} ya está dado de baja");
+
         var userHasAnyBooking = await _context.Bookings.AnyAsync(x => x.UserID == ID && x.Status == EBookingStatus.Active);
         if (userHasAnyBooking)
-            throw new BadRequestException($"No se puede eliminar el usuario con ID {ID} porque tiene reservas activas");
+            throw new BadRequestException($"No se puede dar de baja el usuario con ID {ID} porque tiene reservas activas");
 
-        await _userManager.DeleteAsync(user);
+        //No permitimos quedarnos sin ningun administrador activo
+        var isAdmin = (await _userManager.GetClaimsAsync(user)).Any(x => x.Type == "admin");
+        if (isAdmin)
+        {
+            var admins = await _userManager.GetUsersForClaimAsync(new Claim("admin", "true"));
+            if (admins.Count(x => x.IsActive) <= 1)
+                throw new BadRequestException("No se puede dar de baja el último administrador");
+        }
+
+        //Baja logica: el usuario se conserva para no perder su historial de reservas e inventarios
+        user.IsActive = false;
+        user.UpdatedAt = DateTime.UtcNow;
+
+        var result = await _userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+            throw new BadRequestException($"No se pudo dar de baja el usuario: {string.Join(", ", result.Errors.Select(x => x.Description))}");
     }
 }

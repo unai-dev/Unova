@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -52,6 +53,23 @@ builder.Services.AddAuthentication().AddJwtBearer(cfg =>
         ValidateIssuerSigningKey = true,
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["KEY_JWT"]!)),
         ClockSkew = TimeSpan.Zero
+    };
+    cfg.Events = new JwtBearerEvents
+    {
+        //Rechazamos el token si el usuario ya no existe o esta dado de baja
+        OnTokenValidated = async context =>
+        {
+            var db = context.HttpContext.RequestServices.GetRequiredService<UnovaDbContext>();
+            var userID = context.Principal?.FindFirst("userID")?.Value;
+            var email = context.Principal?.FindFirst("email")?.Value;
+
+            var isActive = int.TryParse(userID, out var ID)
+                ? await db.Users.AnyAsync(x => x.Id == ID && x.IsActive)
+                : await db.Users.AnyAsync(x => x.Email == email && x.IsActive);
+
+            if (!isActive)
+                context.Fail("El usuario no existe o está dado de baja");
+        }
     };
 });
 builder.Services.AddAuthorization(opt =>

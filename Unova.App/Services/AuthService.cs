@@ -69,6 +69,9 @@ public class AuthService : IAuthService
         if (!result.Succeeded)
             throw new BadRequestException("La contraseña no es válida");
 
+        if (!user.IsActive)
+            throw new BadRequestException($"El usuario con email {dto.Email} está dado de baja");
+
         return await GetJwtToken(dto.Email);
     }
 
@@ -93,9 +96,9 @@ public class AuthService : IAuthService
         if (!isAdmin)
             throw new BadRequestException($"El usuario {dto.Email} no es administrador");
 
-        //No permitimos quedarnos sin ningun administrador
+        //No permitimos quedarnos sin ningun administrador activo
         var admins = await _userManager.GetUsersForClaimAsync(new Claim("admin", "true"));
-        if (admins.Count <= 1)
+        if (admins.Count(x => x.IsActive) <= 1)
             throw new BadRequestException("No se puede quitar el último administrador");
 
         await _userManager.RemoveClaimAsync(user, new Claim("admin", "true"));
