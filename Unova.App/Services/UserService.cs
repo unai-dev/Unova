@@ -60,6 +60,7 @@ public class UserService : IUserService
         var user = await _userManager.Users
             .Include(x => x.Bookings)
             .Include(x => x.Language)
+            .Include(x => x.Inventories)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Email == claim.Value)
             ?? throw new NotFoundException($"El usuario con email {claim.Value} no existe");
