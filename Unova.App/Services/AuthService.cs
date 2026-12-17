@@ -60,14 +60,16 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponse> Login(LoginDto dto)
     {
+        const string LOGIN_ERROR_MSG = "Email o contraseña incorrectos";
+
         var user = await _userManager.FindByEmailAsync(dto.Email)
-            ?? throw new NotFoundException($"El usuario con email {dto.Email} no existe");
+            ?? throw new NotFoundException(LOGIN_ERROR_MSG);
 
         //Verificamos credenciales
         var result = await _signInManager.CheckPasswordSignInAsync(user, dto.Password, false);
 
         if (!result.Succeeded)
-            throw new BadRequestException("La contraseña no es válida");
+            throw new BadRequestException(LOGIN_ERROR_MSG);
 
         if (!user.IsActive)
             throw new BadRequestException($"El usuario con email {dto.Email} está dado de baja");

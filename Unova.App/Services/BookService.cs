@@ -34,6 +34,7 @@ public class BookService : IBookService
             .Include(x => x.Category)
             .Include(x => x.Author)
             .Include(x => x.Copies)
+            .Include(x => x.Inventories)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El libro con ID {ID} no existe");

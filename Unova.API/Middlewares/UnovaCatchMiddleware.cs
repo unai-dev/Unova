@@ -40,7 +40,12 @@ public class UnovaCatchMiddleware
             _ => HttpStatusCode.InternalServerError,
         };
 
-        var response = new MiddlewareExceptionResponse(statusCode, ex.Message);
+        var response = new MiddlewareExceptionResponse(
+            statusCode,
+            statusCode == HttpStatusCode.InternalServerError
+            ? "Ha ocurrido un error inesperado en el servidor. Por favor, inténtelo de nuevo más tarde."
+            : ex.Message
+        );
 
         context.Response.ContentType = "application/json";
         context.Response.StatusCode = (int)statusCode;

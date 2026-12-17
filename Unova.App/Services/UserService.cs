@@ -44,6 +44,7 @@ public class UserService : IUserService
     {
         var user = await _userManager.Users
             .Include(x => x.Bookings)
+            .Include(x => x.Inventories)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == ID)
             ?? throw new NotFoundException($"El usuario con ID {ID} no existe");
