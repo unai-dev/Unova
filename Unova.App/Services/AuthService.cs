@@ -63,7 +63,7 @@ public class AuthService : IAuthService
         const string LOGIN_ERROR_MSG = "Email o contraseña incorrectos";
 
         var user = await _userManager.FindByEmailAsync(dto.Email)
-            ?? throw new NotFoundException(LOGIN_ERROR_MSG);
+            ?? throw new BadRequestException(LOGIN_ERROR_MSG);
 
         //Verificamos credenciales
         var result = await _signInManager.CheckPasswordSignInAsync(user, dto.Password, false);
