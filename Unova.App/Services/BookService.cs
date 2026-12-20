@@ -4,9 +4,11 @@ public class BookService : IBookService
 {
     private readonly IMapper _mapper;
     private readonly UnovaDbContext _context;
+    private readonly ICurrentUserService _currentUser;
 
-    public BookService(IMapper mapper, UnovaDbContext context)
+    public BookService(IMapper mapper, UnovaDbContext context, ICurrentUserService currentUser)
     {
+        _currentUser = currentUser;
         _mapper = mapper;
         _context = context;
     }
@@ -15,30 +17,36 @@ public class BookService : IBookService
     {
         var books = await _context.Books
             .AsNoTracking()
+            .ProjectTo<BookReadDto>(_mapper.ConfigurationProvider)
             .ToListAsync();
-        return _mapper.Map<IEnumerable<BookReadDto>>(books);
+
+        return books;
     }
 
     public async Task<BookReadDto> GetByID(int ID)
     {
         var book = await _context.Books
             .AsNoTracking()
+            .ProjectTo<BookReadDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El libro con ID {ID} no existe");
-        return _mapper.Map<BookReadDto>(book);
+
+        return book;
     }
 
     public async Task<BookDetailDto> GetDetail(int ID)
     {
         var book = await _context.Books
-            .Include(x => x.Category)
-            .Include(x => x.Author)
-            .Include(x => x.Copies)
-            .Include(x => x.Inventories)
             .AsNoTracking()
+            .ProjectTo<BookDetailDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El libro con ID {ID} no existe");
-        return _mapper.Map<BookDetailDto>(book);
+
+        //Los inventarios son solo para administradores
+        if (!_currentUser.IsAdmin)
+            book.Inventories.Clear();
+
+        return book;
     }
 
     public async Task<BookReadDto> Create(BookCreateDto dto)
@@ -63,7 +71,33 @@ public class BookService : IBookService
 
         _context.Add(book);
         await _context.SaveChangesAsync();
-        return _mapper.Map<BookReadDto>(book);
+        return await GetByID(book.ID);
+    }
+
+    public async Task<BookReadDto> Update(int ID, BookCreateDto dto)
+    {
+        var book = await _context.Books.FirstOrDefaultAsync(x => x.ID == ID)
+            ?? throw new NotFoundException($"El libro con ID {ID} no existe");
+
+        var duplicated = await _context.Books.AnyAsync(x => x.ID != ID && x.ISBN == dto.ISBN);
+        if (duplicated)
+            throw new BadRequestException($"Ya existe un libro con el ISBN {dto.ISBN}");
+
+        if (!await _context.Categories.AnyAsync(x => x.ID == dto.CategoryID))
+            throw new NotFoundException($"La categoría con ID {dto.CategoryID} no existe");
+
+        if (!await _context.Authors.AnyAsync(x => x.ID == dto.AuthorID))
+            throw new NotFoundException($"El autor con ID {dto.AuthorID} no existe");
+
+        if (dto.PublicationAt > DateTime.UtcNow)
+            throw new BadRequestException("La fecha de publicación no puede ser posterior a la fecha actual");
+
+        _mapper.Map(dto, book);
+
+        book.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
+        return await GetByID(ID);
     }
 
     public async Task Delete(int ID)

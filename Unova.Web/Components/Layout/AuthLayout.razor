@@ -1,0 +1,19 @@
+@inherits LayoutComponentBase
+
+<div class="auth">
+    <div class="auth-shelf" aria-hidden="true">
+        @foreach (var (height, tone) in spines)
+        {
+            <span class="spine cloth-@tone" style="height:@(height)%"></span>
+        }
+    </div>
+    <main class="auth-main">
+        <p class="auth-brand"><img src="/favicon.svg" alt="" width="32" height="32" /> Unova</p>
+        @Body
+    </main>
+</div>
+
+@code {
+    private static readonly (int Height, int Tone)[] spines =
+        [(62, 0), (70, 1), (55, 2), (78, 3), (66, 0), (74, 4), (58, 5), (69, 2), (81, 1), (60, 3), (72, 5), (64, 4)];
+}

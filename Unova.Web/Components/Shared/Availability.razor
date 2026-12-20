@@ -1,0 +1,16 @@
+@if (Book.AvailableCopies > 0)
+{
+    <Status Kind="ok">@(Book.AvailableCopies == 1 ? "1 disponible" : $"{Book.AvailableCopies} disponibles")</Status>
+}
+else if (Book.TotalCopies > 0)
+{
+    <Status Kind="warn">Sin ejemplares libres</Status>
+}
+else
+{
+    <Status Kind="off">Sin ejemplares</Status>
+}
+
+@code {
+    [Parameter, EditorRequired] public BookReadDto Book { get; set; } = default!;
+}

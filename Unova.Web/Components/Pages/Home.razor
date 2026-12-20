@@ -1,0 +1,58 @@
+@page "/"
+@inherits ApiComponent
+
+<PageHeader Title="@($"Hola, {me?.UserName}")" />
+
+<PageState Loading="Loading" Error="@Error" OnRetry="Reload">
+    <section class="block">
+        <h2>Para recoger</h2>
+        @if (active.Count == 0)
+        {
+            <EmptyState Title="No tienes reservas activas" Text="Busca un libro y resérvalo para recogerlo en la biblioteca."
+                        Action="Buscar en el catálogo" Href="/catalogo" />
+        }
+        else
+        {
+            <ul class="bookings panel">
+                @foreach (var booking in active)
+                {
+                    <BookingItem Booking="booking" @key="booking.ID" />
+                }
+            </ul>
+        }
+    </section>
+
+    @if (books.Count > 0)
+    {
+        <section class="block">
+            <div class="block-head">
+                <h2>Últimas incorporaciones</h2>
+                <MudLink Href="/catalogo">Ver todo el catálogo</MudLink>
+            </div>
+            <div class="books">
+                @foreach (var book in books)
+                {
+                    <BookCard Book="book" @key="book.ID" />
+                }
+            </div>
+        </section>
+    }
+</PageState>
+
+@code {
+    private UserReadDto? me;
+    private List<BookingReadDto> active = [];
+    private List<BookReadDto> books = [];
+
+    protected override async Task Load()
+    {
+        var user = Api.Get<UserDetailDto>("api/users/me");
+        var bookings = Api.List<BookingReadDto>("api/bookings/me");
+        var catalog = Api.List<BookReadDto>("api/books");
+        await Task.WhenAll(user, bookings, catalog);
+
+        me = user.Result;
+        active = bookings.Result.Where(x => x.Status == BookingRules.ACTIVE).OrderBy(x => x.PickupDeadline).ToList();
+        books = catalog.Result.OrderByDescending(x => x.ID).Take(6).ToList();
+    }
+}

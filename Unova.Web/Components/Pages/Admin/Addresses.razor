@@ -1,0 +1,37 @@
+@page "/admin/direcciones"
+
+<CrudPage T="AddressReadDto" TForm="AddressCreateDto" Title="Direcciones" Endpoint="api/addresses"
+          NewText="Nueva dirección" EditText="Editar dirección" Name="x => x.Code" SearchText="@(x => $"{x.Code} {x.MainAddress} {x.District} {x.PostalCode} {x.City} {x.Country}")"
+          NewForm="() => new()" ToForm="ToForm">
+    <Columns>
+        <PropertyColumn Property="x => x.Code" Title="Código" />
+        <PropertyColumn Property="x => x.MainAddress" Title="Dirección" />
+        <PropertyColumn Property="x => x.PostalCode" Title="Código postal" />
+        <PropertyColumn Property="x => x.City" Title="Ciudad" />
+        <PropertyColumn Property="x => x.Country" Title="País" />
+    </Columns>
+    <Fields Context="f">
+        <MudTextField @bind-Value="f.Model.Code" For="() => f.Model.Code" Label="Código" MaxLength="55" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <MudTextField @bind-Value="f.Model.MainAddress" For="() => f.Model.MainAddress" Label="Dirección" MaxLength="2000" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <MudTextField @bind-Value="f.Model.SecondAddress" For="() => f.Model.SecondAddress" Label="Piso, puerta u otros datos (opcional)" MaxLength="2000" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <div class="fields fields-2">
+            <MudTextField @bind-Value="f.Model.District" For="() => f.Model.District" Label="Distrito" MaxLength="255" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField @bind-Value="f.Model.PostalCode" For="() => f.Model.PostalCode" Label="Código postal" MaxLength="5" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField @bind-Value="f.Model.City" For="() => f.Model.City" Label="Ciudad" MaxLength="255" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField @bind-Value="f.Model.Country" For="() => f.Model.Country" Label="País" MaxLength="255" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        </div>
+    </Fields>
+</CrudPage>
+
+@code {
+    private static AddressCreateDto ToForm(AddressReadDto x) => new()
+    {
+        Code = x.Code,
+        MainAddress = x.MainAddress,
+        SecondAddress = x.SecondAddress,
+        District = x.District,
+        PostalCode = x.PostalCode,
+        City = x.City,
+        Country = x.Country,
+    };
+}

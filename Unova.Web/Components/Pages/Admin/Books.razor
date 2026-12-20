@@ -1,0 +1,53 @@
+@page "/admin/libros"
+@inject ApiClient Api
+
+<CrudPage T="BookReadDto" TForm="BookCreateDto" Title="Libros" Endpoint="api/books"
+          NewText="Nuevo libro" EditText="Editar libro" Name="x => x.Title" SearchText="@(x => $"{x.Title} {x.AuthorName} {x.CategoryName} {x.ISBN}")"
+          NewForm="() => new() { PublicationAt = DateTime.UtcNow.Date }" ToForm="ToForm" LoadLookups="LoadLookups"
+          DeleteNote="Solo se puede eliminar si no tiene ejemplares ni inventarios. No se puede deshacer.">
+    <Columns>
+        <PropertyColumn Property="x => x.Title" Title="Título">
+            <CellTemplate Context="cell">
+                <a class="cell-book" href="/libros/@cell.Item!.ID"><BookCover Small="true" CategoryID="cell.Item.CategoryID" />@cell.Item.Title</a>
+            </CellTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="x => x.AuthorName" Title="Autor" />
+        <PropertyColumn Property="x => x.CategoryName" Title="Categoría" />
+        <PropertyColumn Property="x => x.ISBN" Title="ISBN" />
+        <PropertyColumn Property="x => x.AvailableCopies" Title="Disponibles">
+            <CellTemplate Context="cell">@cell.Item!.AvailableCopies de @cell.Item.TotalCopies</CellTemplate>
+        </PropertyColumn>
+    </Columns>
+    <Fields Context="f">
+        <MudTextField @bind-Value="f.Model.Title" For="() => f.Model.Title" Label="Título" MaxLength="55" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <MudTextField @bind-Value="f.Model.ISBN" For="() => f.Model.ISBN" Label="ISBN" MaxLength="13" HelperText="Sin guiones" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <LookupField @bind-Value="f.Model.AuthorID" For="() => f.Model.AuthorID" Label="Autor" Options="authors" />
+        <LookupField @bind-Value="f.Model.CategoryID" For="() => f.Model.CategoryID" Label="Categoría" Options="categories" />
+        <MudDatePicker Date="f.Model.PublicationAt" DateChanged="x => f.Model.PublicationAt = x ?? DateTime.UtcNow.Date" Label="Fecha de publicación"
+                       MaxDate="DateTime.UtcNow.Date" DateFormat="dd/MM/yyyy" Editable="true" OpenTo="OpenTo.Year" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <MudNumericField @bind-Value="f.Model.Stock" For="() => f.Model.Stock" Label="Stock" Min="0" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <MudTextField @bind-Value="f.Model.Synopsis" For="() => f.Model.Synopsis" Label="Sinopsis" Lines="3" MaxLength="255" Counter="255" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </Fields>
+</CrudPage>
+
+@code {
+    private Dictionary<int, string> authors = [];
+    private Dictionary<int, string> categories = [];
+
+    private async Task LoadLookups()
+    {
+        authors = (await Api.List<AuthorReadDto>("api/authors")).ToDictionary(x => x.ID, x => x.FullName);
+        categories = (await Api.List<CategoryReadDto>("api/categories")).ToDictionary(x => x.ID, x => x.Name);
+    }
+
+    private static BookCreateDto ToForm(BookReadDto x) => new()
+    {
+        Title = x.Title,
+        ISBN = x.ISBN,
+        Stock = x.Stock,
+        Synopsis = x.Synopsis,
+        PublicationAt = x.PublicationAt,
+        AuthorID = x.AuthorID,
+        CategoryID = x.CategoryID,
+    };
+}

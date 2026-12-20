@@ -1,0 +1,84 @@
+@inherits LayoutComponentBase
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+
+<MudThemeProvider Theme="UnovaTheme.Theme" IsDarkMode="dark" />
+<MudPopoverProvider />
+<MudDialogProvider MaxWidth="MaxWidth.Small" FullWidth="true" CloseOnEscapeKey="true" />
+<MudSnackbarProvider />
+
+@if (ready)
+{
+<MudLayout>
+    <MudAppBar Elevation="0" Dense="true" Class="app-bar">
+        <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start"
+                       OnClick="() => drawer = !drawer" aria-label="Mostrar u ocultar el menú" />
+        <MudSpacer />
+        <MudIconButton Icon="@(dark ? Icons.Material.Outlined.LightMode : Icons.Material.Outlined.DarkMode)"
+                       Color="Color.Inherit" OnClick="ToggleTheme"
+                       aria-label="@(dark ? "Usar tema claro" : "Usar tema oscuro")" />
+        <AuthorizeView>
+            <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight"
+                     Label="@context.User.Identity!.Name" Color="Color.Inherit"
+                     StartIcon="@Icons.Material.Outlined.AccountCircle">
+                <MudMenuItem Icon="@Icons.Material.Outlined.Person" Href="/perfil">Mi perfil</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Outlined.Logout" OnClick="Logout">Cerrar sesión</MudMenuItem>
+            </MudMenu>
+        </AuthorizeView>
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="drawer" Elevation="0" Breakpoint="Breakpoint.Md" ClipMode="DrawerClipMode.Never">
+        <a href="/" class="brand"><img src="/favicon.svg" alt="" width="28" height="28" /> Unova</a>
+        <NavMenu />
+    </MudDrawer>
+
+    <MudMainContent>
+        <div class="page">
+            <ErrorBoundary @ref="boundary">
+                <ChildContent>@Body</ChildContent>
+                <ErrorContent>
+                    <EmptyState Title="Esta página ha fallado"
+                                Text="El error ha quedado registrado. Recarga la página para volver a intentarlo."
+                                Action="Recargar" OnAction="() => Navigation.Refresh(true)" />
+                </ErrorContent>
+            </ErrorBoundary>
+        </div>
+    </MudMainContent>
+</MudLayout>
+}
+
+@code {
+    private const string THEME_KEY = "unova.theme";
+
+    private ErrorBoundary? boundary;
+    private bool drawer = true;
+    private bool dark;
+    private bool ready;
+
+    protected override async Task OnInitializedAsync()
+    {
+        //En las paginas estaticas (errores) no hay JavaScript
+        if (!RendererInfo.IsInteractive)
+        {
+            ready = true;
+            return;
+        }
+
+        var saved = await JS.InvokeAsync<string?>("localStorage.getItem", THEME_KEY);
+        dark = saved is null
+            ? await JS.InvokeAsync<bool>("eval", "matchMedia('(prefers-color-scheme: dark)').matches")
+            : saved == "dark";
+        //No pintamos nada hasta conocer el tema, para que no haya un destello
+        ready = true;
+    }
+
+    protected override void OnParametersSet() => boundary?.Recover();
+
+    private async Task ToggleTheme()
+    {
+        dark = !dark;
+        await JS.InvokeVoidAsync("localStorage.setItem", THEME_KEY, dark ? "dark" : "light");
+    }
+
+    private void Logout() => Navigation.NavigateTo("/account/logout", forceLoad: true);
+}

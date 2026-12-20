@@ -15,27 +15,32 @@ public class LocationService : ILocationService
     {
         var locations = await _context.Locations
             .AsNoTracking()
+            .ProjectTo<LocationReadDto>(_mapper.ConfigurationProvider)
             .ToListAsync();
-        return _mapper.Map<IEnumerable<LocationReadDto>>(locations);
+
+        return locations;
     }
 
     public async Task<LocationReadDto> GetByID(int ID)
     {
         var location = await _context.Locations
             .AsNoTracking()
+            .ProjectTo<LocationReadDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"La ubicación con ID {ID} no existe");
-        return _mapper.Map<LocationReadDto>(location);
+
+        return location;
     }
 
     public async Task<LocationDetailDto> GetDetail(int ID)
     {
         var location = await _context.Locations
-            .Include(x => x.Copies)
             .AsNoTracking()
+            .ProjectTo<LocationDetailDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"La ubicación con ID {ID} no existe");
-        return _mapper.Map<LocationDetailDto>(location);
+
+        return location;
     }
 
     public async Task<LocationReadDto> Create(LocationCreateDto dto)
@@ -53,7 +58,32 @@ public class LocationService : ILocationService
         var location = _mapper.Map<Location>(dto);
         _context.Add(location);
         await _context.SaveChangesAsync();
-        return _mapper.Map<LocationReadDto>(location);
+        return await GetByID(location.ID);
+    }
+
+    public async Task<LocationReadDto> Update(int ID, LocationCreateDto dto)
+    {
+        var location = await _context.Locations.FirstOrDefaultAsync(x => x.ID == ID)
+            ?? throw new NotFoundException($"La ubicación con ID {ID} no existe");
+
+        dto.Shelf = dto.Shelf.ToUpper();
+        dto.Column = dto.Column.ToUpper();
+        dto.Aisle = dto.Aisle.ToUpper();
+
+        var duplicated = await _context.Locations.AnyAsync(x => x.ID != ID && x.Code == dto.Code);
+        if (duplicated)
+            throw new BadRequestException($"Ya existe una ubicación con el código {dto.Code}");
+
+        var copiesInLocation = await _context.Copies.CountAsync(x => x.LocationID == ID);
+        if (dto.Limit < copiesInLocation)
+            throw new BadRequestException($"El límite no puede ser inferior a los {copiesInLocation} ejemplares que ya hay en la ubicación");
+
+        _mapper.Map(dto, location);
+
+        location.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
+        return await GetByID(ID);
     }
 
     public async Task Delete(int ID)

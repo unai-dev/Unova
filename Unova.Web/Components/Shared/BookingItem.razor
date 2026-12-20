@@ -1,0 +1,29 @@
+<li class="booking">
+    <div class="booking-main">
+        <a href="/libros/@Booking.BookID">@Booking.BookTitle</a>
+        <span>Ejemplar @Booking.CopyCode</span>
+    </div>
+    <div class="booking-dates">
+        @if (Booking.Status == BookingRules.ACTIVE)
+        {
+            <strong>Recoger hasta el @AppTime.Short(Booking.PickupDeadline)</strong>
+            <span>@(AppTime.ToLocal(Booking.StartTime) > AppTime.Now
+                ? $"Disponible desde el {AppTime.Short(Booking.StartTime)}"
+                : AppTime.Remaining(Booking.PickupDeadline))</span>
+        }
+        else
+        {
+            <BookingStatus Value="Booking.Status" />
+            <span>El plazo terminó el @AppTime.Short(Booking.PickupDeadline)</span>
+        }
+    </div>
+    @if (OnCancel.HasDelegate && Booking.Status == BookingRules.ACTIVE)
+    {
+        <MudButton Color="Color.Error" Variant="Variant.Text" OnClick="() => OnCancel.InvokeAsync(Booking)">Cancelar reserva</MudButton>
+    }
+</li>
+
+@code {
+    [Parameter, EditorRequired] public BookingReadDto Booking { get; set; } = default!;
+    [Parameter] public EventCallback<BookingReadDto> OnCancel { get; set; }
+}

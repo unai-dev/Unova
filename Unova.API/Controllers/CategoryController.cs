@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 
 using Unova.API.Controllers.Common;
 using Unova.App.Contracts;
-using Unova.App.DTOs.Create;
-using Unova.App.DTOs.Detail;
-using Unova.App.DTOs.Read;
+using Unova.Contracts.DTOs.Create;
+using Unova.Contracts.DTOs.Detail;
+using Unova.Contracts.DTOs.Read;
 
 namespace Unova.API.Controllers;
 
@@ -40,6 +40,11 @@ public class CategoryController : UnovaController
         var result = await _categoryService.Create(dto);
         return CreatedAtAction(nameof(Get), new { ID = result.ID }, result);
     }
+
+    [Authorize(Policy = "admin")]
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<CategoryReadDto>> Put([FromRoute] int id, [FromBody] CategoryCreateDto dto) =>
+        Ok(await _categoryService.Update(id, dto));
 
     [Authorize(Policy = "admin")]
     [HttpDelete]

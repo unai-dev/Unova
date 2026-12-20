@@ -15,27 +15,32 @@ public class CategoryService : ICategoryService
     {
         var categories = await _context.Categories
             .AsNoTracking()
+            .ProjectTo<CategoryReadDto>(_mapper.ConfigurationProvider)
             .ToListAsync();
-        return _mapper.Map<IEnumerable<CategoryReadDto>>(categories);
+
+        return categories;
     }
 
     public async Task<CategoryReadDto> GetByID(int ID)
     {
         var category = await _context.Categories
             .AsNoTracking()
+            .ProjectTo<CategoryReadDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID) ??
             throw new NotFoundException($"La categoría con ID {ID} no existe");
-        return _mapper.Map<CategoryReadDto>(category);
+
+        return category;
     }
 
     public async Task<CategoryDetailDto> GetDetail(int ID)
     {
         var category = await _context.Categories
-            .Include(x => x.Books)
             .AsNoTracking()
+            .ProjectTo<CategoryDetailDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID) ??
             throw new NotFoundException($"La categoría con ID {ID} no existe");
-        return _mapper.Map<CategoryDetailDto>(category);
+
+        return category;
     }
 
     public async Task<CategoryReadDto> Create(CategoryCreateDto dto)
@@ -49,7 +54,25 @@ public class CategoryService : ICategoryService
         _context.Add(category);
         await _context.SaveChangesAsync();
 
-        return _mapper.Map<CategoryReadDto>(category);
+        return await GetByID(category.ID);
+    }
+
+    public async Task<CategoryReadDto> Update(int ID, CategoryCreateDto dto)
+    {
+        var category = await _context.Categories.FirstOrDefaultAsync(x => x.ID == ID)
+            ?? throw new NotFoundException($"La categoría con ID {ID} no existe");
+
+        var duplicated = await _context.Categories.AnyAsync(x => x.ID != ID && x.Name == dto.Name);
+        if (duplicated)
+            throw new BadRequestException($"Ya existe una categoría con el nombre {dto.Name}");
+
+
+        _mapper.Map(dto, category);
+
+        category.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
+        return await GetByID(ID);
     }
 
     public async Task Delete(int ID)

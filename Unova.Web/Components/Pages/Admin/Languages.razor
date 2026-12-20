@@ -1,0 +1,15 @@
+@page "/admin/idiomas"
+
+<CrudPage T="LanguageReadDto" TForm="LanguageCreateDto" Title="Idiomas" Endpoint="api/languages"
+          NewText="Nuevo idioma" EditText="Editar idioma" Name="x => x.Name" SearchText="@(x => $"{x.Iso639Code} {x.Name}")"
+          NewForm="() => new()" ToForm="x => new() { Iso639Code = x.Iso639Code, Name = x.Name }"
+          DeleteNote="Solo se puede eliminar si no lo usa ningún usuario ni texto. No se puede deshacer.">
+    <Columns>
+        <PropertyColumn Property="x => x.Iso639Code" Title="Código ISO" />
+        <PropertyColumn Property="x => x.Name" Title="Nombre" />
+    </Columns>
+    <Fields Context="f">
+        <MudTextField @bind-Value="f.Model.Iso639Code" For="() => f.Model.Iso639Code" Label="Código ISO 639" MaxLength="5" HelperText="Por ejemplo, ES" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <MudTextField @bind-Value="f.Model.Name" For="() => f.Model.Name" Label="Nombre" MaxLength="55" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </Fields>
+</CrudPage>

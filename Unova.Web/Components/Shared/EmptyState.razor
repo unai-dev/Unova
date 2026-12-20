@@ -1,0 +1,23 @@
+<div class="empty">
+    <h2 tabindex="-1">@Title</h2>
+    <p>@Text</p>
+    @if (Action is not null)
+    {
+        @if (Href is not null)
+        {
+            <MudButton Href="@Href" Variant="Variant.Outlined" Color="Color.Primary">@Action</MudButton>
+        }
+        else
+        {
+            <MudButton OnClick="OnAction" Variant="Variant.Outlined" Color="Color.Primary">@Action</MudButton>
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter] public string? Action { get; set; }
+    [Parameter] public string? Href { get; set; }
+    [Parameter] public EventCallback OnAction { get; set; }
+}

@@ -42,6 +42,7 @@ builder.Services.AddAutoMapper(cfg => { }, typeof(UnovaProfile<,,,>));
 builder.Services.AddIdentityCore<User>()
     //.AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<UnovaDbContext>()
+    .AddErrorDescriber<SpanishIdentityErrors>()
     .AddDefaultTokenProviders()
     .AddSignInManager();
 builder.Services.AddAuthentication().AddJwtBearer(cfg =>

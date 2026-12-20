@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text.Json;
-using Unova.App.Responses;
+using Unova.Contracts.Responses;
 using Unova.Domain.Exceptions;
 
 namespace Unova.API.Middlewares;

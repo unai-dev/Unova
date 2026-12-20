@@ -2,6 +2,6 @@
 
 namespace Unova.App.Contracts;
 
-public interface IAddressService : IUnovaContract<AddressReadDto, AddressDetailDto, AddressCreateDto>
+public interface IAddressService : IUnovaContract<AddressReadDto, AddressDetailDto, AddressCreateDto>, IUnovaEditable<AddressReadDto, AddressCreateDto>
 {
 }

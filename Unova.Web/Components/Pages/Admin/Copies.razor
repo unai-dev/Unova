@@ -1,0 +1,52 @@
+@page "/admin/ejemplares"
+@inject ApiClient Api
+
+<CrudPage T="CopyReadDto" TForm="CopyUpdateDto" Title="Ejemplares" Endpoint="api/copies"
+          NewText="Nuevo ejemplar" EditText="Editar ejemplar" Name="x => x.Code" SearchText="@(x => $"{x.Code} {x.BookTitle} {x.LocationCode} {x.LocationName}")"
+          NewForm="() => new()" ToForm="x => new() { Code = x.Code, BookID = x.BookID, LocationID = x.LocationID, IsActive = x.IsActive }"
+          LoadLookups="LoadLookups" Filter="x => state == 0 || State(x) == state"
+          DeleteNote="Solo se puede eliminar si nunca se ha reservado. Si ya no está en la biblioteca, edítalo y sácalo de préstamo.">
+    <Filters>
+        <LookupField @bind-Value="state" Options="States" Label="Estado" Clearable="true" Class="toolbar-filter" />
+    </Filters>
+    <Columns>
+        <PropertyColumn Property="x => x.Code" Title="Código" />
+        <PropertyColumn Property="x => x.BookTitle" Title="Libro">
+            <CellTemplate Context="cell"><a href="/libros/@cell.Item!.BookID">@cell.Item.BookTitle</a></CellTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="x => x.LocationName" Title="Ubicación">
+            <CellTemplate Context="cell"><span class="call-number">@cell.Item!.LocationName</span></CellTemplate>
+        </PropertyColumn>
+        <PropertyColumn Property="x => State(x)" Title="Estado">
+            <CellTemplate Context="cell">
+                <Status Kind="@(State(cell.Item!) switch { 1 => "ok", 2 => "warn", _ => "off" })">@States[State(cell.Item!)]</Status>
+            </CellTemplate>
+        </PropertyColumn>
+    </Columns>
+    <Fields Context="f">
+        <MudTextField @bind-Value="f.Model.Code" For="() => f.Model.Code" Label="Código" MaxLength="50" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <LookupField @bind-Value="f.Model.BookID" For="() => f.Model.BookID" Label="Libro" Options="books" />
+        <LookupField @bind-Value="f.Model.LocationID" For="() => f.Model.LocationID" Label="Ubicación" Options="locations" />
+        @if (!f.IsNew)
+        {
+            <MudSwitch @bind-Value="f.Model.IsActive" Color="Color.Primary" Label="Se puede reservar" />
+        }
+    </Fields>
+</CrudPage>
+
+@code {
+    private static readonly Dictionary<int, string> States = new() { [1] = "Disponible", [2] = "Reservado", [3] = "Fuera de préstamo" };
+
+    private int state;
+    private Dictionary<int, string> books = [];
+    private Dictionary<int, string> locations = [];
+
+    private static int State(CopyReadDto x) => !x.IsActive ? 3 : x.IsReserved ? 2 : 1;
+
+    private async Task LoadLookups()
+    {
+        books = (await Api.List<BookReadDto>("api/books")).ToDictionary(x => x.ID, x => $"{x.Title} ({x.ISBN})");
+        locations = (await Api.List<LocationReadDto>("api/locations"))
+            .ToDictionary(x => x.ID, x => $"{x.Code} ({x.Location}), {x.CopiesCount} de {x.Limit} ocupados");
+    }
+}

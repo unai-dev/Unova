@@ -5,7 +5,7 @@ namespace Unova.App.Services;
 
 public class BookingService : IBookingService
 {
-    public const int BOOKING_PICKUPDEADLINE = 3;
+    public const int BOOKING_PICKUPDEADLINE = BookingRules.PICKUP_DAYS;
 
     private readonly UnovaDbContext _context;
     private readonly IMapper _mapper;
@@ -24,8 +24,9 @@ public class BookingService : IBookingService
     {
         var bookings = await _context.Bookings
             .AsNoTracking()
+            .ProjectTo<BookingReadDto>(_mapper.ConfigurationProvider)
             .ToListAsync();
-        return _mapper.Map<IEnumerable<BookingReadDto>>(bookings);
+        return bookings;
     }
 
     public async Task<IEnumerable<BookingReadDto>> GetBookingsByUserAsync(int userID)
@@ -37,10 +38,10 @@ public class BookingService : IBookingService
 
         var bookings = await _context.Bookings
             .Where(x => x.UserID == userID)
-            .Include(x => x.Copy)
             .AsNoTracking()
+            .ProjectTo<BookingReadDto>(_mapper.ConfigurationProvider)
             .ToListAsync();
-        return _mapper.Map<IEnumerable<BookingReadDto>>(bookings);
+        return bookings;
     }
 
     public async Task<IEnumerable<BookingReadDto>> GetMine() =>
@@ -50,22 +51,22 @@ public class BookingService : IBookingService
     {
         var booking = await _context.Bookings
             .AsNoTracking()
+            .ProjectTo<BookingReadDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"La reserva con ID {ID} no existe");
-        CheckOwner(booking);
-        return _mapper.Map<BookingReadDto>(booking);
+        CheckOwner(booking.ID, booking.UserID);
+        return booking;
     }
 
     public async Task<BookingDetailDto> GetDetail(int ID)
     {
         var booking = await _context.Bookings
-            .Include(x => x.Copy)
-            .Include(x => x.User)
             .AsNoTracking()
+            .ProjectTo<BookingDetailDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"La reserva con ID {ID} no existe");
-        CheckOwner(booking);
-        return _mapper.Map<BookingDetailDto>(booking);
+        CheckOwner(booking.ID, booking.UserID);
+        return booking;
     }
 
     public async Task<BookingReadDto> Create(BookingCreateDto dto)
@@ -118,23 +119,23 @@ public class BookingService : IBookingService
             throw new BadRequestException($"El ejemplar con ID {dto.CopyID} ya está reservado");
         }
 
-        return _mapper.Map<BookingReadDto>(booking);
+        return await GetByID(booking.ID);
     }
 
     public async Task Delete(int bookingID)
     {
         var booking = await _context.Bookings.FirstOrDefaultAsync(x => x.ID == bookingID)
             ?? throw new NotFoundException($"La reserva con ID {bookingID} no existe");
-        CheckOwner(booking);
+        CheckOwner(booking.ID, booking.UserID);
 
         _context.Remove(booking);
         await _context.SaveChangesAsync();
     }
 
     //Solo el propietario de la reserva o un administrador pueden acceder a ella
-    private void CheckOwner(Booking booking)
+    private void CheckOwner(int bookingID, int ownerID)
     {
-        if (booking.UserID != _currentUser.UserID && !_currentUser.IsAdmin)
-            throw new ForbiddenException($"No tienes permisos sobre la reserva con ID {booking.ID}");
+        if (ownerID != _currentUser.UserID && !_currentUser.IsAdmin)
+            throw new ForbiddenException($"No tienes permisos sobre la reserva con ID {bookingID}");
     }
 }

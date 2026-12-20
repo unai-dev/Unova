@@ -17,28 +17,32 @@ public class AuthorService : IAuthorService
     {
         var authors = await _context.Authors
             .AsNoTracking()
+            .ProjectTo<AuthorReadDto>(_mapper.ConfigurationProvider)
             .ToListAsync();
-        return _mapper.Map<IEnumerable<AuthorReadDto>>(authors);
+
+        return authors;
     }
 
     public async Task<AuthorReadDto> GetByID(int ID)
     {
         var author = await _context.Authors
             .AsNoTracking()
+            .ProjectTo<AuthorReadDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID) ??
             throw new NotFoundException($"El autor con ID {ID} no existe");
-        return _mapper.Map<AuthorReadDto>(author);
+
+        return author;
     }
 
     public async Task<AuthorDetailDto> GetDetail(int ID)
     {
         var author = await _context.Authors
-            .Include(x => x.Books)
             .AsNoTracking()
+            .ProjectTo<AuthorDetailDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El autor con ID {ID} no existe");
 
-        return _mapper.Map<AuthorDetailDto>(author);
+        return author;
     }
 
     public async Task<AuthorReadDto> Create(AuthorCreateDto dto)
@@ -52,7 +56,25 @@ public class AuthorService : IAuthorService
         _context.Add(author);
         await _context.SaveChangesAsync();
 
-        return _mapper.Map<AuthorReadDto>(author);
+        return await GetByID(author.ID);
+    }
+
+    public async Task<AuthorReadDto> Update(int ID, AuthorCreateDto dto)
+    {
+        var author = await _context.Authors.FirstOrDefaultAsync(x => x.ID == ID)
+            ?? throw new NotFoundException($"El autor con ID {ID} no existe");
+
+        var duplicated = await _context.Authors.AnyAsync(x => x.ID != ID && x.Code == dto.Code);
+        if (duplicated)
+            throw new BadRequestException($"Ya existe un autor con el código {dto.Code}");
+
+
+        _mapper.Map(dto, author);
+
+        author.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
+        return await GetByID(ID);
     }
 
     public async Task Delete(int ID)

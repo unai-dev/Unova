@@ -1,0 +1,16 @@
+@switch (Value)
+{
+    case BookingRules.ACTIVE:
+        <Status Kind="ok">Activa</Status>
+        break;
+    case BookingRules.EXPIRED:
+        <Status Kind="warn">Caducada</Status>
+        break;
+    default:
+        <Status Kind="off">Cancelada</Status>
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired] public int Value { get; set; }
+}

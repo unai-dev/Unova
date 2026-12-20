@@ -15,28 +15,32 @@ public class CopyService : ICopyService
     {
         var copies = await _context.Copies
             .AsNoTracking()
+            .ProjectTo<CopyReadDto>(_mapper.ConfigurationProvider)
             .ToListAsync();
-        return _mapper.Map<IEnumerable<CopyReadDto>>(copies);
+
+        return copies;
     }
 
     public async Task<CopyReadDto> GetByID(int ID)
     {
         var copy = await _context.Copies
             .AsNoTracking()
+            .ProjectTo<CopyReadDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El ejemplar con ID {ID} no existe");
-        return _mapper.Map<CopyReadDto>(copy);
+
+        return copy;
     }
 
     public async Task<CopyDetailDto> GetDetail(int ID)
     {
         var copy = await _context.Copies
-            .Include(x => x.Book)
-            .Include(x => x.Location)
             .AsNoTracking()
+            .ProjectTo<CopyDetailDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El ejemplar con ID {ID} no existe");
-        return _mapper.Map<CopyDetailDto>(copy);
+
+        return copy;
     }
 
     public async Task<CopyReadDto> Create(CopyCreateDto dto)
@@ -65,7 +69,47 @@ public class CopyService : ICopyService
 
         _context.Add(copy);
         await _context.SaveChangesAsync();
-        return _mapper.Map<CopyReadDto>(copy);
+        return await GetByID(copy.ID);
+    }
+
+    public async Task<CopyReadDto> Update(int ID, CopyUpdateDto dto)
+    {
+        var copy = await _context.Copies.FirstOrDefaultAsync(x => x.ID == ID)
+            ?? throw new NotFoundException($"El ejemplar con ID {ID} no existe");
+
+        var duplicated = await _context.Copies.AnyAsync(x => x.ID != ID && x.Code == dto.Code);
+        if (duplicated)
+            throw new BadRequestException($"Ya existe un ejemplar con el código {dto.Code}");
+
+        //Cambiar el libro falsearia el historial de reservas
+        if (dto.BookID != copy.BookID)
+        {
+            if (await _context.Bookings.AnyAsync(x => x.CopyID == ID))
+                throw new BadRequestException($"No se puede cambiar el libro del ejemplar con ID {ID} porque tiene reservas asociadas");
+
+            if (!await _context.Books.AnyAsync(x => x.ID == dto.BookID))
+                throw new NotFoundException($"El libro con ID {dto.BookID} no existe");
+        }
+
+        if (dto.LocationID != copy.LocationID)
+        {
+            var location = await _context.Locations.FirstOrDefaultAsync(x => x.ID == dto.LocationID)
+                ?? throw new NotFoundException($"La ubicación con ID {dto.LocationID} no existe");
+
+            if (await _context.Copies.CountAsync(x => x.LocationID == dto.LocationID) >= location.Limit)
+                throw new BadRequestException($"La ubicación con ID {dto.LocationID} ha alcanzado su límite de ejemplares ({location.Limit})");
+        }
+
+        if (!dto.IsActive && await _context.Bookings.AnyAsync(x => x.CopyID == ID && x.Status == EBookingStatus.Active))
+            throw new BadRequestException($"No se puede desactivar el ejemplar con ID {ID} porque tiene una reserva activa");
+
+        _mapper.Map<CopyCreateDto, Copy>(dto, copy);
+        copy.IsActive = dto.IsActive;
+
+        copy.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
+        return await GetByID(ID);
     }
 
     public async Task Delete(int ID)

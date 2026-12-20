@@ -17,29 +17,31 @@ public class InventoryService : IInventoryService
     {
         var inventories = await _context.Inventories
             .AsNoTracking()
+            .ProjectTo<InventoryReadDto>(_mapper.ConfigurationProvider)
             .ToListAsync();
-        return _mapper.Map<IEnumerable<InventoryReadDto>>(inventories);
+
+        return inventories;
     }
     public async Task<InventoryReadDto> GetByID(int ID)
     {
         var inventory = await _context.Inventories
             .AsNoTracking()
+            .ProjectTo<InventoryReadDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El inventario con ID {ID} no existe");
 
-        return _mapper.Map<InventoryReadDto>(inventory);
+        return inventory;
     }
 
     public async Task<InventoryDetailDto> GetDetail(int ID)
     {
         var inventory = await _context.Inventories
-            .Include(x => x.Book)
-            .Include(x => x.User)
             .AsNoTracking()
+            .ProjectTo<InventoryDetailDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El inventario con ID {ID} no existe");
 
-        return _mapper.Map<InventoryDetailDto>(inventory);
+        return inventory;
     }
 
     public async Task<InventoryReadDto> Create(InventoryCreateDto dto)
@@ -71,7 +73,7 @@ public class InventoryService : IInventoryService
         _context.Inventories.Add(inventory);
         await _context.SaveChangesAsync();
 
-        return _mapper.Map<InventoryReadDto>(inventory);
+        return await GetByID(inventory.ID);
     }
 
     public async Task Delete(int ID)

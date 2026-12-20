@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 
 using Unova.API.Controllers.Common;
 using Unova.App.Contracts;
-using Unova.App.DTOs.Create;
-using Unova.App.DTOs.Detail;
-using Unova.App.DTOs.Read;
+using Unova.Contracts.DTOs.Create;
+using Unova.Contracts.DTOs.Detail;
+using Unova.Contracts.DTOs.Read;
 
 namespace Unova.API.Controllers;
 
@@ -38,6 +38,11 @@ public class BookController : UnovaController
         var result = await _bookService.Create(dto);
         return CreatedAtAction(nameof(GetById), new { id = result.ID }, result);
     }
+
+    [Authorize(Policy = "admin")]
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<BookReadDto>> Put([FromRoute] int id, [FromBody] BookCreateDto dto) =>
+        Ok(await _bookService.Update(id, dto));
 
     [Authorize(Policy = "admin")]
     [HttpDelete("{id:int}")]

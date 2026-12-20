@@ -2,9 +2,9 @@
 
 # 📚 Unova
 
-**API REST para la gestión de bibliotecas: catálogo, ejemplares, ubicaciones, reservas e inventarios.**
+**Gestión de bibliotecas: catálogo, ejemplares, ubicaciones, reservas e inventarios.**
 
-Sencilla, segura y lista para conectar con cualquier frontend.
+API REST en ASP.NET Core y aplicación web en Blazor.
 
 <br>
 
@@ -53,6 +53,7 @@ Sencilla, segura y lista para conectar con cualquier frontend.
 | 🔐 **Seguridad** | JWT + ASP.NET Identity, con roles **usuario** y **admin**. Las reservas se asignan siempre al usuario del token. |
 | 👤 **Baja lógica** | Los usuarios no se borran: se dan de baja y pueden reactivarse, sin perder su historial. |
 | 🌍 **Multiidioma** | Recursos de texto traducibles según el idioma de cada usuario (ES, EN, EU, FR). |
+| 🖥️ **Aplicación web** | Frontend en Blazor con catálogo y reservas para usuarios, y panel de administración. Tema claro y oscuro, adaptado a móvil. |
 | 📘 **Documentación interactiva** | OpenAPI + Scalar para probar la API desde el navegador. |
 
 ---
@@ -63,7 +64,9 @@ Arquitectura por capas, donde cada proyecto tiene una única responsabilidad:
 
 ```mermaid
 flowchart LR
-    C([🖥️ Cliente]) -->|HTTP + JWT| API
+    B([🖥️ Navegador]) -->|Cookie cifrada| WEB[Unova.Web]
+    WEB -->|HTTP + JWT| API
+    C([Otros clientes]) -->|HTTP + JWT| API
 
     subgraph API["Unova.API"]
         direction TB
@@ -98,10 +101,13 @@ Unova
 ├── Unova.API              → Punto de entrada: controladores, middleware y Program.cs
 │   ├── Controllers
 │   └── Middlewares
+├── Unova.Web              → Frontend Blazor (Interactive Server + MudBlazor). Solo habla con la API
+│   ├── Components         → Páginas, layout y componentes compartidos
+│   └── Services           → Cliente de la API, sesión, tema y fechas
+├── Unova.Contracts        → DTOs y respuestas, compartidos por la API y el frontend
 ├── Unova.App              → Lógica de negocio
 │   ├── BackgroundServices → Caducidad de reservas
 │   ├── Contracts          → Interfaces de los servicios
-│   ├── DTOs               → Create / Read / Detail
 │   ├── MappingProfiles    → Perfiles de AutoMapper
 │   └── Services
 ├── Unova.Data             → Acceso a datos (proyecto Unova.Infrastructure)
@@ -197,11 +203,11 @@ Authorization: Bearer <token>
 |---|:---:|:---:|
 | Registrarse e iniciar sesión | ✅ | ✅ |
 | Consultar el catálogo (libros, ejemplares, autores, categorías, idiomas, ubicaciones, direcciones, recursos) | ✅ | ✅ |
-| Crear y eliminar en el catálogo | ❌ | ✅ |
+| Crear, editar y eliminar en el catálogo | ❌ | ✅ |
+| Editar su propio nombre de usuario e idioma | ✅ | ✅ |
 | Reservar, ver y cancelar **sus** reservas | ✅ | ✅ |
 | Ver y cancelar reservas de **otros** | ❌ | ✅ |
-| Listar usuarios | Solo activos | Todos |
-| Ver detalle, crear, dar de baja y reactivar usuarios | ❌ | ✅ |
+| Listar, ver detalle, crear, editar, dar de baja y reactivar usuarios | ❌ | ✅ |
 | Inventarios | ❌ | ✅ |
 | Conceder y retirar el rol admin | ❌ | ✅ |
 
@@ -234,11 +240,13 @@ Authorization: Bearer <token>
 
 | Método | Ruta | Acceso | Descripción |
 |---|---|:---:|---|
-| `GET` | `/api/users` | 🔑 | Lista usuarios (los usuarios generales solo ven los activos) |
+| `GET` | `/api/users` | 🛡️ | Lista usuarios |
 | `GET` | `/api/users/me` | 🔑 | Datos del usuario autenticado |
 | `GET` | `/api/users/{id}` | 🛡️ | Usuario por ID |
 | `GET` | `/api/users/detail/{id}` | 🛡️ | Detalle con reservas e inventarios |
 | `POST` | `/api/users` | 🛡️ | Crea un usuario |
+| `PUT` | `/api/users/me` | 🔑 | Edita el nombre de usuario y el idioma propios |
+| `PUT` | `/api/users/{id}` | 🛡️ | Edita un usuario (el email no se puede cambiar) |
 | `DELETE` | `/api/users/{id}` | 🛡️ | Baja lógica del usuario |
 | `POST` | `/api/users/reactivate/{id}` | 🛡️ | Reactiva un usuario dado de baja |
 
@@ -270,7 +278,10 @@ Todos siguen el mismo patrón:
 | `GET` | `/api/{recurso}/{id}` | 🔑 | Elemento por ID |
 | `GET` | `/api/{recurso}/detail/{id}` | 🔑 | Detalle con sus relaciones |
 | `POST` | `/api/{recurso}` | 🛡️ | Crear |
+| `PUT` | `/api/{recurso}/{id}` | 🛡️ | Editar |
 | `DELETE` | `/api/{recurso}/{id}` | 🛡️ | Eliminar (si no tiene datos relacionados) |
+
+> `GET /api/languages` es 🔓 público, porque lo necesita el registro, y `GET /api/languages/detail/{id}` es 🛡️ solo admin, porque incluye usuarios.
 
 **Recursos:** `books` · `copies` · `authors` · `categories` · `languages` · `locations` · `addresses`
 
@@ -286,6 +297,7 @@ Todos siguen el mismo patrón:
 | `GET` | `/api/resources/detail/{id}` | 🔑 | Detalle con su idioma |
 | `GET` | `/api/resources/rsc/{code}` | 🔑 | Texto del recurso en el idioma del usuario |
 | `POST` | `/api/resources` | 🛡️ | Crear |
+| `PUT` | `/api/resources/{id}` | 🛡️ | Editar |
 | `DELETE` | `/api/resources/{id}` | 🛡️ | Eliminar |
 
 </details>
@@ -345,12 +357,21 @@ Se crean las tablas y se cargan los datos iniciales: 4 idiomas, 3 autores y 3 ca
 
 ### 4️⃣ Ejecutar
 
+La API y la web son dos procesos. Arranca cada uno en su terminal:
+
 ```bash
-dotnet run --project Unova.API
+dotnet run --project Unova.API --launch-profile http
 ```
+
+```bash
+dotnet run --project Unova.Web --launch-profile http
+```
+
+En Visual Studio, configura `Unova.API` y `Unova.Web` como proyectos de inicio múltiples, los dos con el mismo perfil (`http` o `https`).
 
 | | URL |
 |---|---|
+| 🖥️ Web | `http://localhost:6700` |
 | 🌐 API | `http://localhost:6600` |
 | 📘 Scalar | `http://localhost:6600/scalar` |
 | 📄 OpenAPI | `http://localhost:6600/openapi/v1.json` |
@@ -367,6 +388,13 @@ dotnet run --project Unova.API
 | `ConnectionStrings:UNOVA_CS` | ✅ | Cadena de conexión a SQL Server |
 | `KEY_JWT` | ✅ | Clave de firma de los tokens (HMAC-SHA256) |
 | `ADMIN_EMAIL` | ➖ | Email del usuario que recibe el rol admin al arrancar |
+
+En `Unova.Web`:
+
+| Clave | Obligatoria | Descripción |
+|---|:---:|---|
+| `Api:BaseUrl` | ✅ | Dirección de la API. Por defecto, `https://localhost:6600` |
+| `TimeZone` | ➖ | Zona horaria de la biblioteca. Por defecto, `Europe/Madrid` |
 
 > [!CAUTION]
 > No subas claves reales al repositorio. Usa user-secrets en local y variables de entorno en producción.
@@ -402,7 +430,8 @@ Todos los errores devuelven el mismo formato:
 - [x] Roles usuario y admin
 - [x] Baja lógica y reactivación de usuarios
 - [ ] Tests automáticos (xUnit + `WebApplicationFactory`)
-- [ ] Endpoints de edición (`PUT` / `PATCH`)
+- [x] Endpoints de edición (`PUT`)
+- [x] Frontend en Blazor
 - [ ] Préstamo y devolución de ejemplares
 - [ ] Cancelar reservas sin borrarlas (estado `Cancelled`)
 - [ ] Bloqueo de cuenta tras varios intentos fallidos

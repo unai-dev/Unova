@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 
 namespace Unova.App.Services;
@@ -8,64 +7,82 @@ public class UserService : IUserService
 {
     private readonly UserManager<User> _userManager;
     private readonly IMapper _mapper;
-    private readonly IHttpContextAccessor _accessor;
     private readonly UnovaDbContext _context;
     private readonly ICurrentUserService _currentUser;
 
-    public UserService(UserManager<User> userManager, IMapper mapper, IHttpContextAccessor accessor, UnovaDbContext context, ICurrentUserService currentUser)
+    public UserService(UserManager<User> userManager, IMapper mapper, UnovaDbContext context, ICurrentUserService currentUser)
     {
         _currentUser = currentUser;
         _userManager = userManager;
         _mapper = mapper;
-        _accessor = accessor;
         _context = context;
     }
 
     public async Task<IEnumerable<UserReadDto>> GetAll()
     {
-        var query = _userManager.Users.AsNoTracking();
+        var users = await _userManager.Users
+            .AsNoTracking()
+            .ProjectTo<UserReadDto>(_mapper.ConfigurationProvider)
+            .ToListAsync();
 
-        //Un usuario general solo ve los usuarios activos, un administrador ve todos
-        if (!_currentUser.IsAdmin)
-            query = query.Where(x => x.IsActive);
+        var adminIDs = (await AdminClaims().Select(x => x.UserId).ToListAsync()).ToHashSet();
+        foreach (var user in users)
+            user.IsAdmin = adminIDs.Contains(user.ID);
 
-        var users = await query.ToListAsync();
-        return _mapper.Map<IEnumerable<UserReadDto>>(users);
+        return users;
     }
 
-    public async Task<UserReadDto> GetByID(int ID)
+    public async Task<UserReadDto> GetByID(int ID) => await Read<UserReadDto>(ID);
+
+    public async Task<UserDetailDto> GetDetail(int ID) => await Read<UserDetailDto>(ID);
+
+    public async Task<UserDetailDto> GetMe() => await Read<UserDetailDto>(_currentUser.UserID);
+
+    private async Task<T> Read<T>(int ID) where T : UserReadDto
+    {
+        var user = await _userManager.Users
+            .AsNoTracking()
+            .ProjectTo<T>(_mapper.ConfigurationProvider)
+            .FirstOrDefaultAsync(x => x.ID == ID)
+            ?? throw new NotFoundException($"El usuario con ID {ID} no existe");
+
+        user.IsAdmin = await AdminClaims().AnyAsync(x => x.UserId == ID);
+
+        return user;
+    }
+
+    private IQueryable<IdentityUserClaim<int>> AdminClaims() =>
+        _context.UserClaims.AsNoTracking().Where(x => x.ClaimType == "admin");
+
+    public async Task<UserReadDto> Update(int ID, UserUpdateDto dto)
+    {
+        if (await _userManager.Users.AnyAsync(x => x.Id != ID && x.CIF == dto.CIF))
+            throw new BadRequestException($"El CIF {dto.CIF} ya está registrado");
+
+        return await Update(ID, dto, user => user.CIF = dto.CIF);
+    }
+
+    public async Task<UserReadDto> UpdateMe(ProfileUpdateDto dto) =>
+        await Update(_currentUser.UserID, dto, _ => { });
+
+    private async Task<UserReadDto> Update(int ID, ProfileUpdateDto dto, Action<User> apply)
     {
         var user = await _userManager.FindByIdAsync(ID.ToString())
             ?? throw new NotFoundException($"El usuario con ID {ID} no existe");
-        return _mapper.Map<UserReadDto>(user);
-    }
 
-    public async Task<UserDetailDto> GetDetail(int ID)
-    {
-        var user = await _userManager.Users
-            .Include(x => x.Bookings)
-            .Include(x => x.Inventories)
-            .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id == ID)
-            ?? throw new NotFoundException($"El usuario con ID {ID} no existe");
+        if (!await _context.Languages.AnyAsync(x => x.ID == dto.LanguageID))
+            throw new NotFoundException($"El idioma con ID {dto.LanguageID} no existe");
 
-        return _mapper.Map<UserDetailDto>(user);
-    }
+        user.UserName = dto.UserName;
+        user.LanguageID = dto.LanguageID;
+        user.UpdatedAt = DateTime.UtcNow;
+        apply(user);
 
-    public async Task<UserDetailDto> GetMe()
-    {
-        var claim = _accessor.HttpContext?.User.Claims.FirstOrDefault(x => x.Type == "email")
-            ?? throw new BadRequestException("No se pudo obtener el usuario autenticado");
+        var result = await _userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+            throw new BadRequestException($"No se pudo actualizar el usuario: {string.Join(", ", result.Errors.Select(x => x.Description))}");
 
-        var user = await _userManager.Users
-            .Include(x => x.Bookings)
-            .Include(x => x.Language)
-            .Include(x => x.Inventories)
-            .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Email == claim.Value)
-            ?? throw new NotFoundException($"El usuario con email {claim.Value} no existe");
-
-        return _mapper.Map<UserDetailDto>(user);
+        return await GetByID(ID);
     }
 
     public async Task<UserReadDto> Create(UserCreateDto dto)
@@ -88,7 +105,7 @@ public class UserService : IUserService
         if (!result.Succeeded)
             throw new BadRequestException($"No se pudo crear el usuario: {string.Join(", ", result.Errors.Select(x => x.Description))}");
 
-        return _mapper.Map<UserReadDto>(user);
+        return await GetByID(user.Id);
     }
 
     public async Task Delete(int ID)

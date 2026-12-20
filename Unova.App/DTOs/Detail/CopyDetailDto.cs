@@ -1,9 +1,0 @@
-namespace Unova.App.DTOs.Detail;
-
-public class CopyDetailDto : CopyReadDto
-{
-    public int BookID { get; set; }
-    public BookReadDto? Book { get; set; }
-    public int LocationID { get; set; }
-    public LocationReadDto? Location { get; set; }
-}

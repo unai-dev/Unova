@@ -1,0 +1,15 @@
+@* La API no tiene portadas: dibujamos una encuadernacion en tela, con un color por categoria *@
+<span class="cover cloth-@(CategoryID % 6) @(Small ? "cover-small" : "")" aria-hidden="true">
+    @if (!Small)
+    {
+        <span class="cover-title">@Title</span>
+        <span class="cover-author">@Author</span>
+    }
+</span>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Author { get; set; }
+    [Parameter] public int CategoryID { get; set; }
+    [Parameter] public bool Small { get; set; }
+}

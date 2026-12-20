@@ -1,0 +1,43 @@
+@page "/reservas"
+@inherits ApiComponent
+
+<PageHeader Title="Mis reservas" />
+
+<PageState Loading="Loading" Error="@Error" OnRetry="Reload">
+    @if (bookings.Count == 0)
+    {
+        <EmptyState Title="Aún no has reservado nada" Text="Elige un libro del catálogo y tendrás 3 días para recogerlo."
+                    Action="Buscar en el catálogo" Href="/catalogo" />
+    }
+    @foreach (var (title, items) in new[] { ("Activas", Active), ("Anteriores", Past) })
+    {
+        if (items.Count > 0)
+        {
+            <section class="block">
+                <h2>@title</h2>
+                <ul class="bookings panel">
+                    @foreach (var booking in items)
+                    {
+                        <BookingItem Booking="booking" OnCancel="Cancel" @key="booking.ID" />
+                    }
+                </ul>
+            </section>
+        }
+    }
+</PageState>
+
+@code {
+    private List<BookingReadDto> bookings = [];
+
+    private List<BookingReadDto> Active => bookings.Where(x => x.Status == BookingRules.ACTIVE).OrderBy(x => x.PickupDeadline).ToList();
+    private List<BookingReadDto> Past => bookings.Where(x => x.Status != BookingRules.ACTIVE).OrderByDescending(x => x.PickupDeadline).ToList();
+
+    protected override async Task Load() => bookings = await Api.List<BookingReadDto>("api/bookings/me");
+
+    private async Task Cancel(BookingReadDto booking)
+    {
+        if (await Confirm($"¿Cancelar la reserva de {booking.BookTitle}?", "El ejemplar quedará libre para otras personas.", "Cancelar reserva")
+            && await Run(() => Api.Delete($"api/bookings/{booking.ID}"), "Reserva cancelada"))
+            await Reload();
+    }
+}

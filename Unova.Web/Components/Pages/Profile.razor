@@ -1,0 +1,44 @@
+@page "/perfil"
+@inherits ApiComponent
+@inject NavigationManager Navigation
+
+<PageHeader Title="Mi perfil" />
+
+<PageState Loading="Loading" Error="@Error" OnRetry="Reload">
+    <div class="panel panel-padded narrow">
+        <EditForm Model="form" OnValidSubmit="Save">
+            <DataAnnotationsValidator />
+            <div class="fields">
+                <MudTextField @bind-Value="form.UserName" For="() => form.UserName" Label="Nombre de usuario" MaxLength="25" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                <LookupField @bind-Value="form.LanguageID" For="() => form.LanguageID" Label="Idioma" Options="languages" />
+                <MudTextField Value="me!.Email" T="string" ReadOnly="true" Label="Email" Variant="Variant.Outlined" Margin="Margin.Dense" HelperText="Es tu identificador de acceso y no se puede cambiar" />
+                <MudTextField Value="me!.CIF" T="string" ReadOnly="true" Label="CIF" Variant="Variant.Outlined" Margin="Margin.Dense" HelperText="Si no es correcto, pide a un administrador que lo cambie" />
+            </div>
+            <MudButton ButtonType="ButtonType.Submit" Color="Color.Primary" Variant="Variant.Filled" Class="mt-4">Guardar</MudButton>
+        </EditForm>
+    </div>
+</PageState>
+
+@code {
+    private UserDetailDto? me;
+    private ProfileUpdateDto form = new();
+    private Dictionary<int, string> languages = [];
+
+    protected override async Task Load()
+    {
+        var user = Api.Get<UserDetailDto>("api/users/me");
+        var list = Api.List<LanguageReadDto>("api/languages");
+        await Task.WhenAll(user, list);
+
+        me = user.Result;
+        languages = list.Result.ToDictionary(x => x.ID, x => x.Name);
+        form = new() { UserName = me.UserName, LanguageID = me.LanguageID };
+    }
+
+    private async Task Save()
+    {
+        //El nombre se guarda en la cookie de sesion, asi que hay que renovarla
+        if (await Run(() => Api.Put("api/users/me", form), "Perfil guardado"))
+            Navigation.NavigateTo("/account/refresh?returnUrl=/perfil", forceLoad: true);
+    }
+}

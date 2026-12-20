@@ -17,29 +17,32 @@ public class ResourceService : IResourceService
     {
         var resources = await _context.Resources
                         .AsNoTracking()
+                        .ProjectTo<ResourceReadDto>(_mapper.ConfigurationProvider)
                         .ToListAsync();
-        return _mapper.Map<IEnumerable<ResourceReadDto>>(resources);
+
+        return resources;
     }
 
     public async Task<ResourceReadDto> GetByID(int ID)
     {
         var resource = await _context.Resources
             .AsNoTracking()
+            .ProjectTo<ResourceReadDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El recurso con ID {ID} no existe");
 
-        return _mapper.Map<ResourceReadDto>(resource);
+        return resource;
     }
 
     public async Task<ResourceDetailDto> GetDetail(int ID)
     {
         var resource = await _context.Resources
-            .Include(x => x.Language)
             .AsNoTracking()
+            .ProjectTo<ResourceDetailDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El recurso con ID {ID} no existe");
 
-        return _mapper.Map<ResourceDetailDto>(resource);
+        return resource;
     }
 
     public async Task<string> GetRsc(string code)
@@ -72,7 +75,29 @@ public class ResourceService : IResourceService
         _context.Resources.Add(resource);
         await _context.SaveChangesAsync();
 
-        return _mapper.Map<ResourceReadDto>(resource);
+        return await GetByID(resource.ID);
+    }
+
+    public async Task<ResourceReadDto> Update(int ID, ResourceCreateDto dto)
+    {
+        var resource = await _context.Resources.FirstOrDefaultAsync(x => x.ID == ID)
+            ?? throw new NotFoundException($"El recurso con ID {ID} no existe");
+
+        var duplicated = await _context.Resources
+            .AnyAsync(x => x.ID != ID && x.Code == dto.Code && x.LanguageID == dto.LanguageID);
+        if (duplicated)
+            throw new BadRequestException($"Ya existe un recurso con el código {dto.Code} para el idioma con ID {dto.LanguageID}");
+
+        var languageExists = await _context.Languages.AnyAsync(x => x.ID == dto.LanguageID);
+        if (!languageExists)
+            throw new BadRequestException($"El idioma con ID {dto.LanguageID} no existe");
+
+        _mapper.Map(dto, resource);
+
+        resource.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
+        return await GetByID(ID);
     }
 
     public async Task Delete(int ID)

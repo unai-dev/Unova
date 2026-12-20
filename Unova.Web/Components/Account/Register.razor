@@ -1,0 +1,84 @@
+@page "/registro"
+@inject ApiClient Api
+@inject SessionService Session
+@inject NavigationManager Navigation
+
+<PageTitle>Crear cuenta - Unova</PageTitle>
+
+<h1>Crea tu cuenta</h1>
+
+@if (error is not null)
+{
+    <p class="auth-alert" role="alert">@error</p>
+}
+
+<EditForm Model="Input" FormName="register" OnValidSubmit="Submit" class="auth-form">
+    <DataAnnotationsValidator />
+    <label for="username">Nombre de usuario</label>
+    <InputText id="username" autocomplete="username" maxlength="25" aria-describedby="username-help" @bind-Value="Input.UserName" />
+    <small id="username-help">Letras y números, sin espacios ni acentos</small>
+    <ValidationMessage For="() => Input.UserName" />
+
+    <label for="email">Email</label>
+    <InputText id="email" type="email" autocomplete="email" @bind-Value="Input.Email" />
+    <ValidationMessage For="() => Input.Email" />
+
+    <label for="cif">CIF</label>
+    <InputText id="cif" maxlength="9" @bind-Value="Input.CIF" />
+    <ValidationMessage For="() => Input.CIF" />
+
+    <label for="language">Idioma</label>
+    <InputSelect id="language" @bind-Value="Input.LanguageID">
+        <option value="0">Selecciona un idioma</option>
+        @foreach (var language in languages)
+        {
+            <option value="@language.ID">@language.Name</option>
+        }
+    </InputSelect>
+    <ValidationMessage For="() => Input.LanguageID" />
+
+    <label for="password">Contraseña</label>
+    <InputText id="password" type="password" autocomplete="new-password" aria-describedby="password-help" @bind-Value="Input.Password" />
+    <small id="password-help">Mínimo 6 caracteres, con mayúscula, minúscula, número y símbolo</small>
+    <ValidationMessage For="() => Input.Password" />
+
+    <button type="submit">Crear cuenta</button>
+</EditForm>
+
+<p>¿Ya tienes cuenta? <a href="/login">Inicia sesión</a></p>
+
+@code {
+    private string? error;
+    private List<LanguageReadDto> languages = [];
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromForm(FormName = "register")] private UserCreateDto Input { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        try
+        {
+            languages = await Api.GetWithToken<List<LanguageReadDto>>("api/languages", null);
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task Submit()
+    {
+        try
+        {
+            await Session.SignIn(HttpContext, await Api.PostAnonymous<AuthResponse>("api/auth/register", Input));
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+            return;
+        }
+
+        Navigation.NavigateTo("/");
+    }
+}

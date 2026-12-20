@@ -1,17 +1,18 @@
-﻿namespace Unova.App.MappingProfiles.Common;
+namespace Unova.App.MappingProfiles.Common;
 
 public abstract class UnovaProfile<TBase, TRead, TDetail, TCreate> : Profile
     where TBase : class
     where TRead : class
-    where TDetail : class
+    where TDetail : TRead
     where TCreate : class
 {
-    public UnovaProfile()
+    protected UnovaProfile()
     {
-        CreateMap<TBase, TRead>().ReverseMap();
-
-        CreateMap<TBase, TDetail>().ReverseMap();
-
+        ConfigureRead(CreateMap<TBase, TRead>());
+        ConfigureRead(CreateMap<TBase, TDetail>());
         CreateMap<TCreate, TBase>();
     }
+
+    //Campos calculados comunes al Read y al Detail. Se traducen a SQL con ProjectTo
+    protected virtual void ConfigureRead<T>(IMappingExpression<TBase, T> map) where T : TRead { }
 }

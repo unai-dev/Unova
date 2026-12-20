@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 
 using Unova.API.Controllers.Common;
 using Unova.App.Contracts;
-using Unova.App.DTOs.Create;
-using Unova.App.DTOs.Detail;
-using Unova.App.DTOs.Read;
+using Unova.Contracts.DTOs.Create;
+using Unova.Contracts.DTOs.Detail;
+using Unova.Contracts.DTOs.Read;
 
 namespace Unova.API.Controllers;
 
@@ -45,6 +45,11 @@ public class CopyController : UnovaController
             result
         );
     }
+
+    [Authorize(Policy = "admin")]
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<CopyReadDto>> Put([FromRoute] int id, [FromBody] CopyUpdateDto dto) =>
+        Ok(await _copyService.Update(id, dto));
 
     [Authorize(Policy = "admin")]
     [HttpDelete]

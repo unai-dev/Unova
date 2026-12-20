@@ -15,27 +15,32 @@ public class LanguageService : ILanguageService
     {
         var languages = await _context.Languages
             .AsNoTracking()
+            .ProjectTo<LanguageReadDto>(_mapper.ConfigurationProvider)
             .ToListAsync();
-        return _mapper.Map<IEnumerable<LanguageReadDto>>(languages);
+
+        return languages;
     }
 
     public async Task<LanguageReadDto> GetByID(int ID)
     {
         var language = await _context.Languages
             .AsNoTracking()
+            .ProjectTo<LanguageReadDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El idioma con ID {ID} no existe");
-        return _mapper.Map<LanguageReadDto>(language);
+
+        return language;
     }
 
     public async Task<LanguageDetailDto> GetDetail(int ID)
     {
         var language = await _context.Languages
-            .Include(x => x.Users)
             .AsNoTracking()
+            .ProjectTo<LanguageDetailDto>(_mapper.ConfigurationProvider)
             .FirstOrDefaultAsync(x => x.ID == ID)
             ?? throw new NotFoundException($"El idioma con ID {ID} no existe");
-        return _mapper.Map<LanguageDetailDto>(language);
+
+        return language;
     }
 
     public async Task<LanguageReadDto> Create(LanguageCreateDto dto)
@@ -52,7 +57,27 @@ public class LanguageService : ILanguageService
         var language = _mapper.Map<Language>(dto);
         _context.Add(language);
         await _context.SaveChangesAsync();
-        return _mapper.Map<LanguageReadDto>(language);
+        return await GetByID(language.ID);
+    }
+
+    public async Task<LanguageReadDto> Update(int ID, LanguageCreateDto dto)
+    {
+        var language = await _context.Languages.FirstOrDefaultAsync(x => x.ID == ID)
+            ?? throw new NotFoundException($"El idioma con ID {ID} no existe");
+
+        dto.Iso639Code = dto.Iso639Code.ToUpper();
+
+        var duplicated = await _context.Languages.AnyAsync(x => x.ID != ID && x.Iso639Code == dto.Iso639Code);
+        if (duplicated)
+            throw new BadRequestException($"Ya existe un idioma con el código {dto.Iso639Code}");
+
+
+        _mapper.Map(dto, language);
+
+        language.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
+        return await GetByID(ID);
     }
 
     public async Task Delete(int ID)

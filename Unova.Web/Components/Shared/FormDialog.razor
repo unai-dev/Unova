@@ -1,0 +1,51 @@
+@typeparam TForm where TForm : class
+
+<MudDialog>
+    <DialogContent>
+        @if (error is not null)
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mb-4">@error</MudAlert>
+        }
+        <EditForm id="@formID" Model="Form.Model" OnValidSubmit="Submit">
+            <DataAnnotationsValidator />
+            <div class="fields">@Fields(Form)</div>
+        </EditForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">Volver</MudButton>
+        <MudButton ButtonType="ButtonType.Submit" form="@formID" Color="Color.Primary" Variant="Variant.Filled" Disabled="saving">@SubmitText</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    private readonly string formID = $"form-{Guid.NewGuid():N}";
+    private string? error;
+    private bool saving;
+
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+    [Parameter] public FormContext<TForm> Form { get; set; } = default!;
+    [Parameter] public RenderFragment<FormContext<TForm>> Fields { get; set; } = default!;
+    [Parameter] public Func<TForm, Task> Save { get; set; } = default!;
+    [Parameter] public string SubmitText { get; set; } = "Guardar";
+
+    private async Task Submit()
+    {
+        if (saving) return;
+
+        saving = true;
+        error = null;
+        try
+        {
+            await Save(Form.Model);
+            Dialog.Close(DialogResult.Ok(true));
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

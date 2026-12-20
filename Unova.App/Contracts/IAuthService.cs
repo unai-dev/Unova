@@ -1,5 +1,5 @@
-using Unova.App.DTOs.Auth;
-using Unova.App.Responses;
+using Unova.Contracts.DTOs.Auth;
+using Unova.Contracts.Responses;
 
 namespace Unova.App.Contracts;
 

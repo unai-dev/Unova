@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 
 using Unova.API.Controllers.Common;
 using Unova.App.Contracts;
-using Unova.App.DTOs.Create;
-using Unova.App.DTOs.Detail;
-using Unova.App.DTOs.Read;
+using Unova.Contracts.DTOs.Create;
+using Unova.Contracts.DTOs.Detail;
+using Unova.Contracts.DTOs.Read;
 
 namespace Unova.API.Controllers;
 
@@ -19,6 +19,7 @@ public class UserController : UnovaController
         _userService = userService;
     }
 
+    [Authorize(Policy = "admin")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<UserReadDto>>> Get() =>
         Ok(await _userService.GetAll());
@@ -47,6 +48,15 @@ public class UserController : UnovaController
         var result = await _userService.Create(dto);
         return CreatedAtAction(nameof(Get), new { ID = result.ID }, result);
     }
+
+    [HttpPut("me")]
+    public async Task<ActionResult<UserReadDto>> PutMe([FromBody] ProfileUpdateDto dto) =>
+        Ok(await _userService.UpdateMe(dto));
+
+    [Authorize(Policy = "admin")]
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<UserReadDto>> Put([FromRoute] int id, [FromBody] UserUpdateDto dto) =>
+        Ok(await _userService.Update(id, dto));
 
     [Authorize(Policy = "admin")]
     [HttpDelete]

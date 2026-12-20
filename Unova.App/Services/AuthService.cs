@@ -4,8 +4,8 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using Unova.App.DTOs.Auth;
-using Unova.App.Responses;
+using Unova.Contracts.DTOs.Auth;
+using Unova.Contracts.Responses;
 
 namespace Unova.App.Services;
 
@@ -53,7 +53,7 @@ public class AuthService : IAuthService
 
         var result = await _userManager.CreateAsync(user, dto.Password);
         if (!result.Succeeded)
-            throw new BadRequestException($"No se pudo crear el usuario {dto.UserName}");
+            throw new BadRequestException($"No se pudo crear el usuario: {string.Join(", ", result.Errors.Select(x => x.Description))}");
 
         return await GetJwtToken(dto.Email);
     }

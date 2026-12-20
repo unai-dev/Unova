@@ -1,0 +1,14 @@
+@page "/admin/categorias"
+
+<CrudPage T="CategoryReadDto" TForm="CategoryCreateDto" Title="Categorías" Endpoint="api/categories"
+          NewText="Nueva categoría" EditText="Editar categoría" Name="x => x.Name"
+          NewForm="() => new()" ToForm="x => new() { Name = x.Name }"
+          DeleteNote="Solo se puede eliminar si no tiene libros. No se puede deshacer.">
+    <Columns>
+        <PropertyColumn Property="x => x.Name" Title="Nombre" />
+        <PropertyColumn Property="x => x.BooksCount" Title="Libros" />
+    </Columns>
+    <Fields Context="f">
+        <MudTextField @bind-Value="f.Model.Name" For="() => f.Model.Name" Label="Nombre" MaxLength="55" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </Fields>
+</CrudPage>

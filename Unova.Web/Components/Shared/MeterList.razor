@@ -1,0 +1,19 @@
+@if (!Items.Any())
+{
+    <p class="panel panel-padded">@Empty</p>
+}
+else
+{
+    <ul class="meters panel panel-padded">
+        @foreach (var (name, value, max, label) in Items)
+        {
+            <li><span class="meters-name">@name</span><Meter Value="value" Max="max" Label="@label" WarnWhenFull="WarnWhenFull" /></li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public IEnumerable<(string Name, int Value, int Max, string Label)> Items { get; set; } = [];
+    [Parameter, EditorRequired] public string Empty { get; set; } = "";
+    [Parameter] public bool WarnWhenFull { get; set; }
+}

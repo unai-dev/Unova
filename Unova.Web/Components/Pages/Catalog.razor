@@ -1,0 +1,85 @@
+@page "/catalogo"
+@inherits ApiComponent
+
+<PageHeader Title="Catálogo" />
+
+<PageState Loading="Loading" Error="@Error" OnRetry="Reload">
+    <div class="toolbar">
+        <MudTextField Value="query" ValueChanged="(string? x) => { query = x; page = 1; }" T="string" Immediate="true" DebounceInterval="200"
+                      Placeholder="Título, autor o ISBN" Clearable="true" aria-label="Buscar por título, autor o ISBN"
+                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search"
+                      Variant="Variant.Outlined" Margin="Margin.Dense" Class="toolbar-search" />
+        <LookupField Label="Categoría" Options="categories" Value="category" ValueChanged="x => { category = x; page = 1; }" Clearable="true" Class="toolbar-filter" />
+        <LookupField Label="Autor" Options="authors" Value="author" ValueChanged="x => { author = x; page = 1; }" Clearable="true" Class="toolbar-filter" />
+        <MudSwitch T="bool" Value="onlyAvailable" ValueChanged="x => { onlyAvailable = x; page = 1; }" Color="Color.Primary" Label="Solo disponibles" />
+    </div>
+
+    @if (books.Count == 0)
+    {
+        <EmptyState Title="El catálogo está vacío" Text="Cuando la biblioteca añada libros, aparecerán aquí." />
+    }
+    else if (Results.Count == 0)
+    {
+        <EmptyState Title="Ningún libro coincide" Text="Prueba con menos palabras o quita algún filtro."
+                    Action="Quitar filtros" OnAction="Clear" />
+    }
+    else
+    {
+        <p class="count" role="status">@(Results.Count == 1 ? "1 libro" : $"{Results.Count} libros")</p>
+        <div class="books">
+            @foreach (var book in Results.Skip((page - 1) * PAGE_SIZE).Take(PAGE_SIZE))
+            {
+                <BookCard Book="book" @key="book.ID" />
+            }
+        </div>
+        @if (Results.Count > PAGE_SIZE)
+        {
+            <MudPagination Count="(int)Math.Ceiling(Results.Count / (double)PAGE_SIZE)" @bind-Selected="page" Color="Color.Primary" Class="mt-6" />
+        }
+    }
+</PageState>
+
+@code {
+    private const int PAGE_SIZE = 24;
+
+    private List<BookReadDto> books = [];
+    private Dictionary<int, string> categories = [];
+    private Dictionary<int, string> authors = [];
+    private string? query;
+    private int category;
+    private int author;
+    private bool onlyAvailable;
+    private int page = 1;
+    private (int?, int?) lastLink;
+
+    [SupplyParameterFromQuery(Name = "categoria")] private int? CategoryLink { get; set; }
+    [SupplyParameterFromQuery(Name = "autor")] private int? AuthorLink { get; set; }
+
+    private List<BookReadDto> Results => books
+        .Where(x => category == 0 || x.CategoryID == category)
+        .Where(x => author == 0 || x.AuthorID == author)
+        .Where(x => !onlyAvailable || x.AvailableCopies > 0)
+        .Where(x => TextSearch.Matches($"{x.Title} {x.AuthorName} {x.ISBN}", query))
+        .ToList();
+
+    protected override void OnParametersSet()
+    {
+        if (lastLink == (CategoryLink, AuthorLink)) return;
+
+        lastLink = (CategoryLink, AuthorLink);
+        category = CategoryLink ?? 0;
+        author = AuthorLink ?? 0;
+        page = 1;
+    }
+
+    protected override async Task Load()
+    {
+        books = (await Api.List<BookReadDto>("api/books")).OrderBy(x => x.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
+
+        //Solo ofrecemos filtros que dan resultados
+        categories = books.DistinctBy(x => x.CategoryID).ToDictionary(x => x.CategoryID, x => x.CategoryName ?? "");
+        authors = books.DistinctBy(x => x.AuthorID).ToDictionary(x => x.AuthorID, x => x.AuthorName ?? "");
+    }
+
+    private void Clear() => (query, category, author, onlyAvailable, page) = (null, 0, 0, false, 1);
+}

@@ -2,9 +2,9 @@
 using Microsoft.AspNetCore.Mvc;
 
 using Unova.API.Controllers.Common;
-using Unova.App.DTOs.Create;
-using Unova.App.DTOs.Detail;
-using Unova.App.DTOs.Read;
+using Unova.Contracts.DTOs.Create;
+using Unova.Contracts.DTOs.Detail;
+using Unova.Contracts.DTOs.Read;
 
 namespace Unova.API.Controllers;
 
@@ -60,6 +60,11 @@ public class ResourceController : UnovaController
             new { ID = resource.ID },
             resource);
     }
+
+    [Authorize(Policy = "admin")]
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<ResourceReadDto>> Put([FromRoute] int id, [FromBody] ResourceCreateDto dto) =>
+        Ok(await _resourceService.Update(id, dto));
 
     [Authorize(Policy = "admin")]
     [HttpDelete("{id:int}")]

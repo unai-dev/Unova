@@ -1,0 +1,29 @@
+@page "/admin/inventarios"
+@inject ApiClient Api
+
+<CrudPage T="InventoryReadDto" TForm="InventoryCreateDto" Title="Inventarios" Text="Cada inventario guarda el recuento de un libro en el momento de hacerlo."
+          Endpoint="api/inventories" NewText="Hacer inventario" Name="@(x => $"el inventario de {x.BookTitle}")"
+          SearchText="@(x => $"{x.BookTitle} {x.UserName} {x.Observations}")" NewForm="() => new()" LoadLookups="LoadLookups"
+          EmptyText="Todavía no hay inventarios. Haz el primero para guardar el recuento de un libro.">
+    <Columns>
+        <PropertyColumn Property="x => x.CreatedAt" Title="Fecha"><CellTemplate Context="cell">@AppTime.Short(cell.Item!.CreatedAt)</CellTemplate></PropertyColumn>
+        <PropertyColumn Property="x => x.BookTitle" Title="Libro" />
+        <PropertyColumn Property="x => x.Total" Title="Total" />
+        <PropertyColumn Property="x => x.AvailableCopies" Title="Disponibles" />
+        <PropertyColumn Property="x => x.ReservedCopies" Title="Reservados" />
+        <PropertyColumn Property="x => x.Inactive" Title="Fuera de préstamo" />
+        <PropertyColumn Property="x => x.UserName" Title="Hecho por" />
+        <PropertyColumn Property="x => x.Observations" Title="Observaciones" />
+    </Columns>
+    <Fields Context="f">
+        <LookupField @bind-Value="f.Model.BookID" For="() => f.Model.BookID" Label="Libro" Options="books" />
+        <MudTextField @bind-Value="f.Model.Observations" For="() => f.Model.Observations" Label="Observaciones (opcional)" Lines="3" MaxLength="2000" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </Fields>
+</CrudPage>
+
+@code {
+    private Dictionary<int, string> books = [];
+
+    private async Task LoadLookups() =>
+        books = (await Api.List<BookReadDto>("api/books")).ToDictionary(x => x.ID, x => $"{x.Title} ({x.ISBN})");
+}

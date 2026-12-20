@@ -2,6 +2,6 @@
 
 namespace Unova.App.Contracts;
 
-public interface IBookService : IUnovaContract<BookReadDto, BookDetailDto, BookCreateDto>
+public interface IBookService : IUnovaContract<BookReadDto, BookDetailDto, BookCreateDto>, IUnovaEditable<BookReadDto, BookCreateDto>
 {
 }

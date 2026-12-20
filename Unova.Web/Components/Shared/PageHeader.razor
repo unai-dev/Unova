@@ -1,0 +1,17 @@
+<PageTitle>@Title - Unova</PageTitle>
+<header class="page-header">
+    <div>
+        <h1 tabindex="-1">@Title</h1>
+        @if (Text is not null)
+        {
+            <p>@Text</p>
+        }
+    </div>
+    @ChildContent
+</header>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

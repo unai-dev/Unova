@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 using Unova.App.Contracts;
-using Unova.App.DTOs.Auth;
-using Unova.App.DTOs.Create;
-using Unova.App.Responses;
+using Unova.Contracts.DTOs.Auth;
+using Unova.Contracts.DTOs.Create;
+using Unova.Contracts.Responses;
 
 namespace Unova.API.Controllers;
 

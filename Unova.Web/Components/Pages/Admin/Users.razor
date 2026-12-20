@@ -1,0 +1,108 @@
+@page "/admin/usuarios"
+@inject ApiClient Api
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+<CrudPage @ref="crud" T="UserReadDto" TForm="UserForm" Title="Usuarios" Endpoint="api/users"
+          NewText="Nuevo usuario" EditText="Editar usuario" Name="x => x.UserName" SearchText="@(x => $"{x.UserName} {x.Email} {x.CIF}")"
+          Filter="x => state == 0 || x.IsActive == (state == 1)" CanDelete="false"
+          NewForm="() => new() { IsNew = true }" ToForm="x => new() { UserName = x.UserName, CIF = x.CIF, LanguageID = x.LanguageID }"
+          ToBody="f => f.Model.ToBody()" LoadLookups="LoadLookups">
+    <Filters>
+        <LookupField @bind-Value="state" Options="States" Label="Estado" Clearable="true" Class="toolbar-filter" />
+    </Filters>
+    <Columns>
+        <PropertyColumn Property="x => x.UserName" Title="Usuario" />
+        <PropertyColumn Property="x => x.Email" Title="Email" />
+        <PropertyColumn Property="x => x.CIF" Title="CIF" />
+        <PropertyColumn Property="x => x.IsAdmin" Title="Rol"><CellTemplate Context="cell">@(cell.Item!.IsAdmin ? "Administrador" : "Usuario")</CellTemplate></PropertyColumn>
+        <PropertyColumn Property="x => x.IsActive" Title="Estado"><CellTemplate Context="cell"><Status Kind="@(cell.Item!.IsActive ? "ok" : "off")">@(cell.Item.IsActive ? "Activo" : "De baja")</Status></CellTemplate></PropertyColumn>
+    </Columns>
+    <RowActions Context="user">
+        <MudMenu Icon="@Icons.Material.Outlined.MoreVert" Size="Size.Small" Dense="true" AriaLabel="@($"Más acciones para {user.UserName}")"
+                 AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+            @if (user.IsAdmin)
+            {
+                <MudMenuItem OnClick="() => RemoveAdmin(user)">Quitar rol de administrador</MudMenuItem>
+            }
+            else if (user.IsActive)
+            {
+                <MudMenuItem OnClick="() => MakeAdmin(user)">Hacer administrador</MudMenuItem>
+            }
+            @if (user.IsActive)
+            {
+                <MudMenuItem OnClick="() => Deactivate(user)">Dar de baja</MudMenuItem>
+            }
+            else
+            {
+                <MudMenuItem OnClick="() => Reactivate(user)">Reactivar</MudMenuItem>
+            }
+        </MudMenu>
+    </RowActions>
+    <Fields Context="f">
+        <MudTextField @bind-Value="f.Model.UserName" For="() => f.Model.UserName" Label="Nombre de usuario" MaxLength="25" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        @if (f.IsNew)
+        {
+            <MudTextField @bind-Value="f.Model.Email" For="() => f.Model.Email" Label="Email" InputType="InputType.Email" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudTextField @bind-Value="f.Model.Password" For="() => f.Model.Password" Label="Contraseña" InputType="InputType.Password" autocomplete="new-password"
+                          HelperText="Mínimo 6 caracteres, con mayúscula, minúscula, número y símbolo" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        }
+        <MudTextField @bind-Value="f.Model.CIF" For="() => f.Model.CIF" Label="CIF" MaxLength="9" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <LookupField @bind-Value="f.Model.LanguageID" For="() => f.Model.LanguageID" Label="Idioma" Options="languages" />
+    </Fields>
+</CrudPage>
+
+@code {
+    private static readonly Dictionary<int, string> States = new() { [1] = "Activo", [2] = "De baja" };
+
+    private CrudPage<UserReadDto, UserForm> crud = default!;
+    private Dictionary<int, string> languages = [];
+    private int state;
+
+    private async Task LoadLookups() =>
+        languages = (await Api.List<LanguageReadDto>("api/languages")).ToDictionary(x => x.ID, x => x.Name);
+
+    private Task MakeAdmin(UserReadDto user) => Act(
+        $"¿Hacer administrador a {user.UserName}?",
+        "Podrá gestionar el catálogo, las reservas y los usuarios. Tendrá efecto cuando vuelva a iniciar sesión.",
+        "Hacer administrador",
+        () => Api.Post("api/auth/admin/add", new ClaimDto { Email = user.Email }),
+        $"{user.UserName} ya es administrador");
+
+    private Task RemoveAdmin(UserReadDto user) => Act(
+        $"¿Quitar el rol de administrador a {user.UserName}?",
+        "Conservará el acceso hasta que cierre sesión o caduque, como máximo en 8 horas. Para cortarlo ya, dale de baja.",
+        "Quitar rol",
+        () => Api.Post("api/auth/admin/remove", new ClaimDto { Email = user.Email }),
+        $"{user.UserName} ya no es administrador");
+
+    private Task Deactivate(UserReadDto user) => Act(
+        $"¿Dar de baja a {user.UserName}?",
+        "Perderá el acceso de inmediato. Su historial se conserva y podrás reactivarlo.",
+        "Dar de baja",
+        () => Api.Delete($"api/users/{user.ID}"),
+        $"{user.UserName} está de baja");
+
+    private Task Reactivate(UserReadDto user) => Act(
+        $"¿Reactivar a {user.UserName}?",
+        "Podrá volver a iniciar sesión.",
+        "Reactivar",
+        () => Api.Post($"api/users/reactivate/{user.ID}"),
+        $"{user.UserName} vuelve a estar activo");
+
+    private async Task Act(string title, string text, string yes, Func<Task> action, string success)
+    {
+        if (await Dialogs.ShowMessageBoxAsync(title, text, yesText: yes, cancelText: "Volver") != true) return;
+
+        try
+        {
+            await action();
+            Snackbar.Add(success, Severity.Success);
+        }
+        catch (ApiException ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        await crud.Refresh();
+    }
+}

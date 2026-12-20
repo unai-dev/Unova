@@ -1,0 +1,18 @@
+@page "/admin/autores"
+
+<CrudPage T="AuthorReadDto" TForm="AuthorCreateDto" Title="Autores" Endpoint="api/authors"
+          NewText="Nuevo autor" EditText="Editar autor" Name="x => x.FullName" SearchText="@(x => $"{x.Code} {x.FullName}")"
+          NewForm="() => new()" ToForm="x => new() { Code = x.Code, FirstName = x.FirstName, LastName = x.LastName }"
+          DeleteNote="Solo se puede eliminar si no tiene libros. No se puede deshacer.">
+    <Columns>
+        <PropertyColumn Property="x => x.Code" Title="Código" />
+        <PropertyColumn Property="x => x.LastName" Title="Apellidos" />
+        <PropertyColumn Property="x => x.FirstName" Title="Nombre" />
+        <PropertyColumn Property="x => x.BooksCount" Title="Libros" />
+    </Columns>
+    <Fields Context="f">
+        <MudTextField @bind-Value="f.Model.Code" For="() => f.Model.Code" Label="Código" MaxLength="55" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <MudTextField @bind-Value="f.Model.FirstName" For="() => f.Model.FirstName" Label="Nombre" MaxLength="55" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <MudTextField @bind-Value="f.Model.LastName" For="() => f.Model.LastName" Label="Apellidos" MaxLength="55" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </Fields>
+</CrudPage>

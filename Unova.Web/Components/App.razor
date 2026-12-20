@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <link rel="icon" type="image/svg+xml" href="@Assets["favicon.svg"]" />
+    <link rel="stylesheet" href="@Assets["_content/MudBlazor/MudBlazor.min.css"]" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <ImportMap />
+    <HeadOutlet @rendermode="Mode" />
+</head>
+
+<body>
+    <Routes @rendermode="Mode" />
+    <div id="components-reconnect-modal" role="alert">
+        <div>
+            <p class="reconnect-show">Se ha perdido la conexión. Reconectando…</p>
+            <p class="reconnect-ended">No se ha podido recuperar la conexión. <a href="">Recarga la página</a> para continuar.</p>
+        </div>
+    </div>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="@Assets["_content/MudBlazor/MudBlazor.min.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    //Login y registro son estaticos porque tienen que escribir la cookie en la respuesta
+    private IComponentRenderMode? Mode => HttpContext.AcceptsInteractiveRouting()
+        ? new InteractiveServerRenderMode(prerender: false)
+        : null;
+}

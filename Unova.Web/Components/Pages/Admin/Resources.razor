@@ -1,0 +1,32 @@
+@page "/admin/recursos"
+@inject ApiClient Api
+
+<CrudPage T="ResourceReadDto" TForm="ResourceCreateDto" Title="Textos" Text="Textos traducidos que la API sirve según el idioma de cada usuario."
+          Endpoint="api/resources" NewText="Nuevo texto" EditText="Editar texto" Name="@(x => $"{x.Code} ({x.LanguageCode})")"
+          SearchText="@(x => $"{x.Code} {x.Text} {x.Description}")" Filter="x => language == 0 || x.LanguageID == language"
+          NewForm="() => new()" ToForm="x => new() { Code = x.Code, Text = x.Text, Description = x.Description, LanguageID = x.LanguageID }"
+          LoadLookups="LoadLookups">
+    <Filters>
+        <LookupField @bind-Value="language" Options="languages" Label="Idioma" Clearable="true" Class="toolbar-filter" />
+    </Filters>
+    <Columns>
+        <PropertyColumn Property="x => x.Code" Title="Código" />
+        <PropertyColumn Property="x => x.LanguageCode" Title="Idioma" />
+        <PropertyColumn Property="x => x.Text" Title="Texto" />
+        <PropertyColumn Property="x => x.Description" Title="Descripción" />
+    </Columns>
+    <Fields Context="f">
+        <MudTextField @bind-Value="f.Model.Code" For="() => f.Model.Code" Label="Código" MaxLength="55" HelperText="El mismo código en todos los idiomas" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <LookupField @bind-Value="f.Model.LanguageID" For="() => f.Model.LanguageID" Label="Idioma" Options="languages" />
+        <MudTextField @bind-Value="f.Model.Text" For="() => f.Model.Text" Label="Texto" Lines="3" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        <MudTextField @bind-Value="f.Model.Description" For="() => f.Model.Description" Label="Descripción (opcional)" MaxLength="2000" HelperText="Dónde se usa" Variant="Variant.Outlined" Margin="Margin.Dense" />
+    </Fields>
+</CrudPage>
+
+@code {
+    private int language;
+    private Dictionary<int, string> languages = [];
+
+    private async Task LoadLookups() =>
+        languages = (await Api.List<LanguageReadDto>("api/languages")).ToDictionary(x => x.ID, x => x.Name);
+}

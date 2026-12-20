@@ -1,0 +1,22 @@
+@if (Loading)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Size="Size.Small" aria-label="Cargando" />
+}
+else if (Error is not null)
+{
+    <MudAlert Severity="Severity.Error" Class="mb-4">
+        <div>@Error</div>
+        <MudButton Size="Size.Small" Color="Color.Error" Variant="Variant.Outlined" Class="mt-2" OnClick="OnRetry">Reintentar</MudButton>
+    </MudAlert>
+}
+else
+{
+    @ChildContent
+}
+
+@code {
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback OnRetry { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}
