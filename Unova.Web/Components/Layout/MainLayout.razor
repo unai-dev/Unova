@@ -2,7 +2,7 @@
 @inject IJSRuntime JS
 @inject NavigationManager Navigation
 
-<MudThemeProvider Theme="UnovaTheme.Theme" IsDarkMode="dark" />
+<MudThemeProvider Theme="theme.Theme" IsDarkMode="theme.Dark" />
 <MudPopoverProvider />
 <MudDialogProvider MaxWidth="MaxWidth.Small" FullWidth="true" CloseOnEscapeKey="true" />
 <MudSnackbarProvider />
@@ -14,9 +14,7 @@
         <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start"
                        OnClick="() => drawer = !drawer" aria-label="Mostrar u ocultar el menú" />
         <MudSpacer />
-        <MudIconButton Icon="@(dark ? Icons.Material.Outlined.LightMode : Icons.Material.Outlined.DarkMode)"
-                       Color="Color.Inherit" OnClick="ToggleTheme"
-                       aria-label="@(dark ? "Usar tema claro" : "Usar tema oscuro")" />
+        <ThemeShelf Current="theme" OnSelect="SetTheme" />
         <AuthorizeView>
             <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight"
                      Label="@context.User.Identity!.Name" Color="Color.Inherit"
@@ -48,36 +46,31 @@
 }
 
 @code {
-    private const string THEME_KEY = "unova.theme";
-
     private ErrorBoundary? boundary;
     private bool drawer = true;
-    private bool dark;
+    private UnovaPalette theme = UnovaTheme.Find(UnovaTheme.DEFAULT_LIGHT);
     private bool ready;
 
     protected override async Task OnInitializedAsync()
     {
-        //En las paginas estaticas (errores) no hay JavaScript
+        //En las paginas estaticas (errores) no hay circuito: el tema lo pone theme.js con las variables CSS
         if (!RendererInfo.IsInteractive)
         {
             ready = true;
             return;
         }
 
-        var saved = await JS.InvokeAsync<string?>("localStorage.getItem", THEME_KEY);
-        dark = saved is null
-            ? await JS.InvokeAsync<bool>("eval", "matchMedia('(prefers-color-scheme: dark)').matches")
-            : saved == "dark";
+        theme = UnovaTheme.Find(await JS.InvokeAsync<string?>("unovaTheme.get"));
         //No pintamos nada hasta conocer el tema, para que no haya un destello
         ready = true;
     }
 
     protected override void OnParametersSet() => boundary?.Recover();
 
-    private async Task ToggleTheme()
+    private async Task SetTheme(UnovaPalette selected)
     {
-        dark = !dark;
-        await JS.InvokeVoidAsync("localStorage.setItem", THEME_KEY, dark ? "dark" : "light");
+        theme = selected;
+        await JS.InvokeVoidAsync("unovaTheme.set", selected.ID);
     }
 
     private void Logout() => Navigation.NavigateTo("/account/logout", forceLoad: true);

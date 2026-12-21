@@ -1,0 +1,22 @@
+@* Selector de tema: una balda de lomos. El tema elegido es el libro que sobresale *@
+<div class="shelf" role="group" aria-label="Tema de colores">
+    <span class="shelf-name" aria-hidden="true">@Current.Name</span>
+    <div class="shelf-books">
+        @foreach (var (theme, i) in UnovaTheme.All.Select((x, i) => (x, i)))
+        {
+            var selected = theme.ID == Current.ID;
+            <button type="button" class="shelf-book @(selected ? "is-selected" : "")" @key="theme.ID"
+                    style="--cloth:@theme.Spine;--foil:@theme.Accent;--h:@Heights[i % Heights.Length]px"
+                    title="@theme.Name" aria-label="@($"Tema {theme.Name}{(theme.Dark ? ", oscuro" : "")}")"
+                    aria-pressed="@(selected ? "true" : "false")"
+                    @onclick="() => OnSelect.InvokeAsync(theme)"></button>
+        }
+    </div>
+</div>
+
+@code {
+    private static readonly int[] Heights = [30, 26, 32, 27, 31, 28];
+
+    [Parameter, EditorRequired] public UnovaPalette Current { get; set; } = default!;
+    [Parameter] public EventCallback<UnovaPalette> OnSelect { get; set; }
+}

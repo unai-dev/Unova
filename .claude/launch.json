@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "Unova.API", "--launch-profile", "http"],
+      "port": 6600
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "Unova.Web", "--launch-profile", "http"],
+      "port": 6700
+    }
+  ]
+}
