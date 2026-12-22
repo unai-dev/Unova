@@ -23,7 +23,13 @@ else if (Expired)
     <ValidationMessage For="() => Input.Email" />
 
     <label for="password">Contraseña</label>
-    <InputText id="password" type="password" autocomplete="current-password" @bind-Value="Input.Password" />
+    <div class="pwd-field">
+        <InputText id="password" type="password" autocomplete="current-password" @bind-Value="Input.Password" />
+        <button type="button" class="pwd-toggle" aria-label="Mostrar contraseña" aria-controls="password" aria-pressed="false">
+            <MudIcon Icon="@Icons.Material.Outlined.VisibilityOff" Class="pwd-closed" />
+            <MudIcon Icon="@Icons.Material.Outlined.Visibility" Class="pwd-open" />
+        </button>
+    </div>
     <ValidationMessage For="() => Input.Password" />
 
     <button type="submit">Iniciar sesión</button>

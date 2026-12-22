@@ -185,6 +185,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--mud-palette-pri
 .auth-form .validation-message { color: var(--u-error); font-size: .875rem; margin-top: 4px; }
 .auth-form button { height: 46px; margin-top: 24px; font: inherit; font-weight: 700; color: var(--u-on-primary); background: var(--u-primary); border: 0; border-radius: var(--radius); cursor: pointer; }
 .auth-form button:hover { background: color-mix(in srgb, var(--u-primary) 85%, #000); }
+.pwd-field { position: relative; }
+.auth-form .pwd-field input { width: 100%; padding-right: 48px; }
+.pwd-field input::-ms-reveal { display: none; }
+.auth-form .pwd-toggle { position: absolute; top: 0; right: 0; width: 44px; height: 44px; margin: 0; padding: 0; display: grid; place-items: center; color: var(--u-muted); background: none; }
+.auth-form .pwd-toggle:hover { color: var(--u-text); background: none; }
+.pwd-toggle[aria-pressed=false] .pwd-open, .pwd-toggle[aria-pressed=true] .pwd-closed { display: none; }
 .auth-alert { padding: 10px 14px; border-radius: var(--radius); background: color-mix(in srgb, var(--u-error) 14%, var(--u-surface)); color: var(--u-text); border-left: 4px solid var(--u-error); }
 .auth-alert-info { background: var(--u-tint); border-left-color: var(--u-primary); }
 
