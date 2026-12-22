@@ -212,7 +212,9 @@ Authorization: Bearer <token>
 | Conceder y retirar el rol admin | ❌ | ✅ |
 
 > [!NOTE]
-> **Primer administrador:** define la variable `ADMIN_EMAIL` con el email de un usuario ya registrado y reinicia la API. Se le asignará el rol admin al arrancar.
+> **Primer administrador:** se crea junto con la base de datos, con `ADMIN_EMAIL` y `ADMIN_PASSWORD`. En `Development` es `admin@unova.local` / `Admin123!`. Si ya existe algún administrador, no se crea otro.
+>
+> Si `ADMIN_EMAIL` corresponde a un usuario ya registrado, la API le asigna el rol admin al arrancar.
 
 > [!IMPORTANT]
 > Los permisos viajan dentro del token. Tras conceder o retirar el rol admin, el usuario debe **volver a iniciar sesión**.
@@ -345,6 +347,7 @@ dotnet user-secrets init --project Unova.API
 dotnet user-secrets set "ConnectionStrings:UNOVA_CS" "Server=(localdb)\MSSQLLocalDB;Database=UnovaDEV;Integrated Security=True;TrustServerCertificate=True" --project Unova.API
 dotnet user-secrets set "KEY_JWT" "<clave-larga-y-aleatoria-de-al-menos-32-caracteres>" --project Unova.API
 dotnet user-secrets set "ADMIN_EMAIL" "<tu-email>" --project Unova.API
+dotnet user-secrets set "ADMIN_PASSWORD" "<tu-contraseña>" --project Unova.API
 ```
 
 ### 3️⃣ Crear la base de datos
@@ -353,7 +356,7 @@ dotnet user-secrets set "ADMIN_EMAIL" "<tu-email>" --project Unova.API
 dotnet ef database update --project Unova.Data --startup-project Unova.API
 ```
 
-Se crean las tablas y se cargan los datos iniciales: 4 idiomas, 3 autores y 3 categorías.
+Se crean las tablas y se cargan los datos iniciales: 4 idiomas, 3 autores, 3 categorías y el usuario administrador.
 
 ### 4️⃣ Ejecutar
 
@@ -387,7 +390,8 @@ En Visual Studio, configura `Unova.API` y `Unova.Web` como proyectos de inicio m
 |---|:---:|---|
 | `ConnectionStrings:UNOVA_CS` | ✅ | Cadena de conexión a SQL Server |
 | `KEY_JWT` | ✅ | Clave de firma de los tokens (HMAC-SHA256) |
-| `ADMIN_EMAIL` | ➖ | Email del usuario que recibe el rol admin al arrancar |
+| `ADMIN_EMAIL` | ➖ | Email del administrador por defecto. Si ya está registrado, recibe el rol admin al arrancar |
+| `ADMIN_PASSWORD` | ➖ | Contraseña del administrador por defecto. Sin ella no se crea. Solo se usa al crearlo |
 
 En `Unova.Web`:
 

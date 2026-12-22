@@ -19,7 +19,9 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 string sCS = builder.Configuration.GetConnectionString("UNOVA_CS")!;
-builder.Services.AddDbContext<UnovaDbContext>(cfg => cfg.UseSqlServer(sCS));
+builder.Services.AddDbContext<UnovaDbContext>(cfg => cfg
+    .UseSqlServer(sCS)
+    .UseAdminSeeding(builder.Configuration["ADMIN_EMAIL"], builder.Configuration["ADMIN_PASSWORD"]));
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
