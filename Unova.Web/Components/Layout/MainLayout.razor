@@ -15,6 +15,7 @@
                        OnClick="() => drawer = !drawer" aria-label="Mostrar u ocultar el menú" />
         <MudSpacer />
         <ThemeShelf Current="theme" OnSelect="SetTheme" />
+        <FontPicker />
         <AuthorizeView>
             <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight"
                      Label="@context.User.Identity!.Name" Color="Color.Inherit"

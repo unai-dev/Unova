@@ -6,6 +6,24 @@
     --radius: 6px;
 }
 
+/* La tipografia elegida (Services/UnovaFonts.cs) cambia --sans y --book, y MudBlazor las sigue. El selector gana al :root que escribe MudThemeProvider */
+html[data-font] {
+    --mud-typography-default-family: var(--sans);
+    --mud-typography-body1-family: var(--sans);
+    --mud-typography-body2-family: var(--sans);
+    --mud-typography-button-family: var(--sans);
+    --mud-typography-caption-family: var(--sans);
+    --mud-typography-overline-family: var(--sans);
+    --mud-typography-subtitle1-family: var(--sans);
+    --mud-typography-subtitle2-family: var(--sans);
+    --mud-typography-h1-family: var(--sans);
+    --mud-typography-h2-family: var(--sans);
+    --mud-typography-h3-family: var(--sans);
+    --mud-typography-h4-family: var(--sans);
+    --mud-typography-h5-family: var(--sans);
+    --mud-typography-h6-family: var(--book);
+}
+
 .cloth-0 { --cloth: #1d5c52; --foil: #f0dfb4; }
 .cloth-1 { --cloth: #7c2c36; --foil: #f3e2cf; }
 .cloth-2 { --cloth: #2f4a70; --foil: #e6e9ee; }
@@ -56,6 +74,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--mud-palette-pri
 .shelf-book:hover { transform: translateY(-2px); }
 .shelf-book.is-selected { transform: translateY(-8px); }
 .shelf-book:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 2px; }
+
+/* Selector de tipografia: cada opcion se muestra con su propia letra */
+.font-option { display: flex; align-items: baseline; gap: 12px; min-width: 200px; }
+.font-sample { width: 1.8em; font-size: 1.25rem; font-weight: 600; }
+.font-option.is-selected .font-name { font-weight: 700; }
 
 .page-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 28px; }
 .page-header h1, .book-page h1 { margin: 0; font-family: var(--book); font-size: 2.25rem; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; font-variation-settings: "opsz" 72; }

@@ -24,3 +24,26 @@
         }
     };
 })();
+
+// Igual con la tipografia. Los ids validos vienen de <html data-fonts>
+(function () {
+    var KEY = "unova.font";
+    var root = document.documentElement;
+    var ids = (root.dataset.fonts || "").split(" ");
+
+    function read() {
+        var saved = null;
+        try { saved = localStorage.getItem(KEY); } catch (e) { }
+        return ids.indexOf(saved) >= 0 ? saved : "unova";
+    }
+
+    root.dataset.font = read();
+
+    window.unovaFont = {
+        get: read,
+        set: function (id) {
+            try { localStorage.setItem(KEY, id); } catch (e) { }
+            root.dataset.font = id;
+        }
+    };
+})();

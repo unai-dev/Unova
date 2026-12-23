@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-themes="@UnovaTheme.IDs">
+<html lang="es" data-themes="@UnovaTheme.IDs" data-fonts="@UnovaFonts.IDs" data-font="@UnovaFonts.DEFAULT">
 
 <head>
     <meta charset="utf-8" />
@@ -8,10 +8,10 @@
     <link rel="icon" type="image/svg+xml" href="@Assets["favicon.svg"]" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Literata:opsz,wght@7..72,400..700&display=swap" />
+    <link rel="stylesheet" href="@UnovaFonts.GoogleUrl" />
     <link rel="stylesheet" href="@Assets["_content/MudBlazor/MudBlazor.min.css"]" />
     <link rel="stylesheet" href="@Assets["app.css"]" />
-    <style>@((MarkupString)UnovaTheme.Css)</style>
+    <style>@((MarkupString)(UnovaTheme.Css + UnovaFonts.Css))</style>
     <script src="@Assets["theme.js"]"></script>
     <script src="@Assets["password.js"]" defer></script>
     <ImportMap />

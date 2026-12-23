@@ -1,0 +1,36 @@
+@* Selector de tipografia. Cada opcion se escribe con su propia letra *@
+@inject IJSRuntime JS
+
+<MudMenu Icon="@Icons.Material.Outlined.FontDownload" Color="Color.Inherit" AriaLabel="@($"Tipografía: {current.Name}")"
+         AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+    @foreach (var font in UnovaFonts.All)
+    {
+        var selected = font.ID == current.ID;
+        <MudMenuItem @key="font.ID" OnClick="() => Select(font)" aria-checked="@(selected ? "true" : "false")" role="menuitemradio">
+            <span class="font-option @(selected ? "is-selected" : "")" style="font-family:@font.Sans">
+                <span class="font-sample" style="font-family:@font.Book" aria-hidden="true">Aa</span>
+                <span class="font-name">@font.Name</span>
+                @if (selected)
+                {
+                    <MudIcon Icon="@Icons.Material.Outlined.Check" Size="Size.Small" Class="ml-auto" />
+                }
+            </span>
+        </MudMenuItem>
+    }
+</MudMenu>
+
+@code {
+    private UnovaFont current = UnovaFonts.Find(UnovaFonts.DEFAULT);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (RendererInfo.IsInteractive)
+            current = UnovaFonts.Find(await JS.InvokeAsync<string?>("unovaFont.get"));
+    }
+
+    private async Task Select(UnovaFont font)
+    {
+        current = font;
+        await JS.InvokeVoidAsync("unovaFont.set", font.ID);
+    }
+}
