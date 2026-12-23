@@ -2,10 +2,10 @@
 
 <CrudPage T="BookingReadDto" TForm="BookingCreateDto" Title="Reservas" Endpoint="api/bookings"
           Name="@(x => $"la reserva de {x.BookTitle} de {x.UserName}")" SearchText="@(x => $"{x.BookTitle} {x.CopyCode} {x.UserName}")"
-          Filter="x => status == 0 || x.Status == status" EmptyText="Todavía no hay reservas."
+          Filter="x => state == 0 || State(x) == state" EmptyText="Todavía no hay reservas."
           DeleteNote="Si está activa, el ejemplar quedará libre. La reserva desaparecerá del historial.">
     <Filters>
-        <LookupField @bind-Value="status" Options="Statuses" Label="Estado" Clearable="true" Class="toolbar-filter" />
+        <LookupField @bind-Value="state" Options="States" Label="Estado" Clearable="true" Class="toolbar-filter" />
     </Filters>
     <Columns>
         <PropertyColumn Property="x => x.BookTitle" Title="Libro">

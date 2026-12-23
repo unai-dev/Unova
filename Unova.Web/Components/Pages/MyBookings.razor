@@ -18,7 +18,7 @@
                 <ul class="bookings panel">
                     @foreach (var booking in items)
                     {
-                        <BookingItem Booking="booking" OnCancel="Cancel" @key="booking.ID" />
+                        <BookingItem Booking="booking" OnCancel="Cancel" OnDelete="Delete" @key="booking.ID" />
                     }
                 </ul>
             </section>

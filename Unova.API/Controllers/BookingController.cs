@@ -48,10 +48,15 @@ public class BookingController : UnovaController
         return CreatedAtAction(nameof(Get), new { id = booking.ID }, booking);
     }
 
+    [Authorize(Policy = "admin")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
         await _bookingService.Delete(id);
         return NoContent();
     }
+    
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Cancel(int ID) =>
+        Ok(await _bookingService.Cancel(ID));
 }

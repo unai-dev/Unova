@@ -126,10 +126,29 @@ public class BookingService : IBookingService
     {
         var booking = await _context.Bookings.FirstOrDefaultAsync(x => x.ID == bookingID)
             ?? throw new NotFoundException($"La reserva con ID {bookingID} no existe");
+        
+        if (booking.Status == EBookingStatus.Active)
+            throw new BadRequestException($"La reserva esta activa y no puede ser eliminada.");
+        
         CheckOwner(booking.ID, booking.UserID);
 
         _context.Remove(booking);
         await _context.SaveChangesAsync();
+    }
+
+    public async Task<bool> Cancel(int ID)
+    {
+        var booking = await _context.Bookings.FirstOrDefaultAsync(x => x.ID == ID)
+            ?? throw new NotFoundException($"La reserva con ID {ID} no existe");
+        CheckOwner(ID, booking.UserID);
+
+        if (booking.Status != EBookingStatus.Active)
+            throw new BadRequestException($"La reserva con ID {ID} no está activa");
+
+        booking.Status = EBookingStatus.Cancelled;
+        booking.UpdatedAt = DateTime.UtcNow;
+        
+        return await _context.SaveChangesAsync() > 0;
     }
 
     //Solo el propietario de la reserva o un administrador pueden acceder a ella

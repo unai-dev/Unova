@@ -14,11 +14,21 @@
         else
         {
             <BookingStatus Value="Booking.Status" />
-            <span>El plazo terminó el @AppTime.Short(Booking.PickupDeadline)</span>
+            @if (Booking.Status == BookingRules.EXPIRED)
+            {
+                <span>El plazo terminó el @AppTime.Short(Booking.PickupDeadline)</span>
+            }
         }
     </div>
     @if (OnCancel.HasDelegate && Booking.Status == BookingRules.ACTIVE)
     {
         <MudButton Color="Color.Error" Variant="Variant.Text" OnClick="() => OnCancel.InvokeAsync(Booking)">Cancelar reserva</MudButton>
+    }
+    @if (OnDelete.HasDelegate)
+    {
+        <AuthorizeView Policy="admin">
+            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" OnClick="() => OnDelete.InvokeAsync(Booking)"
+                           title="Eliminar" aria-label="@($"Eliminar la reserva de {Booking.BookTitle}")" />
+        </AuthorizeView>
     }
 </li>

@@ -6,4 +6,5 @@ public interface IBookingService : IUnovaContract<BookingReadDto, BookingDetailD
 {
     Task<IEnumerable<BookingReadDto>> GetBookingsByUserAsync(int userID);
     Task<IEnumerable<BookingReadDto>> GetMine();
+    Task<bool> Cancel(int ID);
 }

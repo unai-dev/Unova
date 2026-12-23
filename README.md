@@ -180,13 +180,15 @@ stateDiagram-v2
     direction LR
     [*] --> Active : POST /api/bookings
     Active --> Expired : Vence el plazo de recogida (3 días)
-    Active --> [*] : Cancelación (DELETE)
+    Active --> Cancelled : Cancelación (PUT /api/bookings/{id})
     Expired --> [*]
+    Cancelled --> [*]
 ```
 
 - 📌 **Inicio:** si no se indica `startTime`, la reserva empieza en 1 hora. Debe estar entre ahora y un mes después.
 - ⏳ **Plazo:** el usuario tiene **3 días** desde el inicio para recogerla (`PickupDeadline`).
 - 🤖 **Caducidad:** `BookingExpirationService` revisa las reservas cada minuto. Además, al reservar un ejemplar se caduca en el momento su reserva vencida, si la tiene.
+- 🚫 **Cancelación:** solo se pueden cancelar reservas activas. El ejemplar queda libre y la reserva se conserva en el historial como `Cancelled`.
 - 🛡️ **Concurrencia:** un índice único filtrado (`CopyID` donde `Status = Active`) impide dos reservas activas del mismo ejemplar.
 
 ---
@@ -207,6 +209,7 @@ Authorization: Bearer <token>
 | Editar su propio nombre de usuario e idioma | ✅ | ✅ |
 | Reservar, ver y cancelar **sus** reservas | ✅ | ✅ |
 | Ver y cancelar reservas de **otros** | ❌ | ✅ |
+| Eliminar reservas | ❌ | ✅ |
 | Listar, ver detalle, crear, editar, dar de baja y reactivar usuarios | ❌ | ✅ |
 | Inventarios | ❌ | ✅ |
 | Conceder y retirar el rol admin | ❌ | ✅ |
@@ -265,7 +268,8 @@ Authorization: Bearer <token>
 | `GET` | `/api/bookings/{id}` | 🔑 | Reserva por ID (propietario o admin) |
 | `GET` | `/api/bookings/detail/{id}` | 🔑 | Detalle con ejemplar y usuario (propietario o admin) |
 | `POST` | `/api/bookings` | 🔑 | Reserva un ejemplar |
-| `DELETE` | `/api/bookings/{id}` | 🔑 | Cancela una reserva (propietario o admin) |
+| `PUT` | `/api/bookings/{id}` | 🔑 | Cancela una reserva activa sin borrarla (propietario o admin) |
+| `DELETE` | `/api/bookings/{id}` | 🛡️ | Elimina una reserva y la quita del historial |
 
 </details>
 
@@ -437,7 +441,7 @@ Todos los errores devuelven el mismo formato:
 - [x] Endpoints de edición (`PUT`)
 - [x] Frontend en Blazor
 - [ ] Préstamo y devolución de ejemplares
-- [ ] Cancelar reservas sin borrarlas (estado `Cancelled`)
+- [x] Cancelar reservas sin borrarlas (estado `Cancelled`)
 - [ ] Bloqueo de cuenta tras varios intentos fallidos
 - [ ] Paginación en los listados
 
