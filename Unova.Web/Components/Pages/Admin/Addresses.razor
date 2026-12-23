@@ -22,16 +22,3 @@
         </div>
     </Fields>
 </CrudPage>
-
-@code {
-    private static AddressCreateDto ToForm(AddressReadDto x) => new()
-    {
-        Code = x.Code,
-        MainAddress = x.MainAddress,
-        SecondAddress = x.SecondAddress,
-        District = x.District,
-        PostalCode = x.PostalCode,
-        City = x.City,
-        Country = x.Country,
-    };
-}

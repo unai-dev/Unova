@@ -1,14 +1,4 @@
 <span class="meter">
-    <span class="meter-track" aria-hidden="true"><span class="@(WarnWhenFull && Ratio >= 1 ? "full" : "")" style="width:@((Ratio * 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture))%"></span></span>
+    <span class="meter-track" aria-hidden="true"><span class="@(WarnWhenFull && Ratio >= 1 ? "full" : "")" style="width:@(Width)%"></span></span>
     <span class="meter-label">@Label</span>
 </span>
-
-@code {
-    [Parameter, EditorRequired] public int Value { get; set; }
-    [Parameter, EditorRequired] public int Max { get; set; }
-    [Parameter, EditorRequired] public string Label { get; set; } = "";
-
-    [Parameter] public bool WarnWhenFull { get; set; }
-
-    private double Ratio => Max <= 0 ? 0 : Math.Clamp(Value / (double)Max, 0, 1);
-}

@@ -1,5 +1,4 @@
 @page "/admin/ejemplares"
-@inject ApiClient Api
 
 <CrudPage T="CopyReadDto" TForm="CopyUpdateDto" Title="Ejemplares" Endpoint="api/copies"
           NewText="Nuevo ejemplar" EditText="Editar ejemplar" Name="x => x.Code" SearchText="@(x => $"{x.Code} {x.BookTitle} {x.LocationCode} {x.LocationName}")"
@@ -19,7 +18,7 @@
         </PropertyColumn>
         <PropertyColumn Property="x => State(x)" Title="Estado">
             <CellTemplate Context="cell">
-                <Status Kind="@(State(cell.Item!) switch { 1 => "ok", 2 => "warn", _ => "off" })">@States[State(cell.Item!)]</Status>
+                <Status Kind="@StateKind(cell.Item!)">@States[State(cell.Item!)]</Status>
             </CellTemplate>
         </PropertyColumn>
     </Columns>
@@ -33,20 +32,3 @@
         }
     </Fields>
 </CrudPage>
-
-@code {
-    private static readonly Dictionary<int, string> States = new() { [1] = "Disponible", [2] = "Reservado", [3] = "Fuera de préstamo" };
-
-    private int state;
-    private Dictionary<int, string> books = [];
-    private Dictionary<int, string> locations = [];
-
-    private static int State(CopyReadDto x) => !x.IsActive ? 3 : x.IsReserved ? 2 : 1;
-
-    private async Task LoadLookups()
-    {
-        books = (await Api.List<BookReadDto>("api/books")).ToDictionary(x => x.ID, x => $"{x.Title} ({x.ISBN})");
-        locations = (await Api.List<LocationReadDto>("api/locations"))
-            .ToDictionary(x => x.ID, x => $"{x.Code} ({x.Location}), {x.CopiesCount} de {x.Limit} ocupados");
-    }
-}

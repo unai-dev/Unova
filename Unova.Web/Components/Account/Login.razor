@@ -1,7 +1,4 @@
 @page "/login"
-@inject ApiClient Api
-@inject SessionService Session
-@inject NavigationManager Navigation
 
 <PageTitle>Iniciar sesión - Unova</PageTitle>
 
@@ -36,34 +33,3 @@ else if (Expired)
 </EditForm>
 
 <p>¿No tienes cuenta? <a href="/registro">Crea una</a></p>
-
-@code {
-    private string? error;
-
-    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
-    [SupplyParameterFromForm(FormName = "login")] private LoginDto Input { get; set; } = default!;
-    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
-    [SupplyParameterFromQuery(Name = "caducada")] private bool Expired { get; set; }
-
-    protected override void OnInitialized()
-    {
-        Input ??= new();
-        if (HttpMethods.IsGet(HttpContext.Request.Method) && HttpContext.User.Identity?.IsAuthenticated == true)
-            Navigation.NavigateTo("/");
-    }
-
-    private async Task Submit()
-    {
-        try
-        {
-            await Session.SignIn(HttpContext, await Api.PostAnonymous<AuthResponse>("api/auth/login", Input));
-        }
-        catch (ApiException ex)
-        {
-            error = ex.Message;
-            return;
-        }
-
-        Navigation.NavigateTo(SessionService.LocalUrl(ReturnUrl));
-    }
-}

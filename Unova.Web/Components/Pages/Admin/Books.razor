@@ -1,5 +1,4 @@
 @page "/admin/libros"
-@inject ApiClient Api
 
 <CrudPage T="BookReadDto" TForm="BookCreateDto" Title="Libros" Endpoint="api/books"
           NewText="Nuevo libro" EditText="Editar libro" Name="x => x.Title" SearchText="@(x => $"{x.Title} {x.AuthorName} {x.CategoryName} {x.ISBN}")"
@@ -29,25 +28,3 @@
         <MudTextField @bind-Value="f.Model.Synopsis" For="() => f.Model.Synopsis" Label="Sinopsis" Lines="3" MaxLength="255" Counter="255" Variant="Variant.Outlined" Margin="Margin.Dense" />
     </Fields>
 </CrudPage>
-
-@code {
-    private Dictionary<int, string> authors = [];
-    private Dictionary<int, string> categories = [];
-
-    private async Task LoadLookups()
-    {
-        authors = (await Api.List<AuthorReadDto>("api/authors")).ToDictionary(x => x.ID, x => x.FullName);
-        categories = (await Api.List<CategoryReadDto>("api/categories")).ToDictionary(x => x.ID, x => x.Name);
-    }
-
-    private static BookCreateDto ToForm(BookReadDto x) => new()
-    {
-        Title = x.Title,
-        ISBN = x.ISBN,
-        Stock = x.Stock,
-        Synopsis = x.Synopsis,
-        PublicationAt = x.PublicationAt,
-        AuthorID = x.AuthorID,
-        CategoryID = x.CategoryID,
-    };
-}

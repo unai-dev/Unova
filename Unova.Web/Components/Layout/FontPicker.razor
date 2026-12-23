@@ -1,5 +1,4 @@
 @* Selector de tipografia. Cada opcion se escribe con su propia letra *@
-@inject IJSRuntime JS
 
 <MudMenu Icon="@Icons.Material.Outlined.FontDownload" Color="Color.Inherit" AriaLabel="@($"Tipografía: {current.Name}")"
          AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
@@ -18,19 +17,3 @@
         </MudMenuItem>
     }
 </MudMenu>
-
-@code {
-    private UnovaFont current = UnovaFonts.Find(UnovaFonts.DEFAULT);
-
-    protected override async Task OnInitializedAsync()
-    {
-        if (RendererInfo.IsInteractive)
-            current = UnovaFonts.Find(await JS.InvokeAsync<string?>("unovaFont.get"));
-    }
-
-    private async Task Select(UnovaFont font)
-    {
-        current = font;
-        await JS.InvokeVoidAsync("unovaFont.set", font.ID);
-    }
-}

@@ -1,6 +1,4 @@
 @inherits LayoutComponentBase
-@inject IJSRuntime JS
-@inject NavigationManager Navigation
 
 <MudThemeProvider Theme="theme.Theme" IsDarkMode="theme.Dark" />
 <MudPopoverProvider />
@@ -44,35 +42,4 @@
         </div>
     </MudMainContent>
 </MudLayout>
-}
-
-@code {
-    private ErrorBoundary? boundary;
-    private bool drawer = true;
-    private UnovaPalette theme = UnovaTheme.Find(UnovaTheme.DEFAULT_LIGHT);
-    private bool ready;
-
-    protected override async Task OnInitializedAsync()
-    {
-        //En las paginas estaticas (errores) no hay circuito: el tema lo pone theme.js con las variables CSS
-        if (!RendererInfo.IsInteractive)
-        {
-            ready = true;
-            return;
-        }
-
-        theme = UnovaTheme.Find(await JS.InvokeAsync<string?>("unovaTheme.get"));
-        //No pintamos nada hasta conocer el tema, para que no haya un destello
-        ready = true;
-    }
-
-    protected override void OnParametersSet() => boundary?.Recover();
-
-    private async Task SetTheme(UnovaPalette selected)
-    {
-        theme = selected;
-        await JS.InvokeVoidAsync("unovaTheme.set", selected.ID);
-    }
-
-    private void Logout() => Navigation.NavigateTo("/account/logout", forceLoad: true);
 }

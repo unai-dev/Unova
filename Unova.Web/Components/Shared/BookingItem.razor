@@ -22,8 +22,3 @@
         <MudButton Color="Color.Error" Variant="Variant.Text" OnClick="() => OnCancel.InvokeAsync(Booking)">Cancelar reserva</MudButton>
     }
 </li>
-
-@code {
-    [Parameter, EditorRequired] public BookingReadDto Booking { get; set; } = default!;
-    [Parameter] public EventCallback<BookingReadDto> OnCancel { get; set; }
-}

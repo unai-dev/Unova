@@ -18,9 +18,3 @@
         <PropertyColumn Property="x => x.Status" Title="Estado"><CellTemplate Context="cell"><BookingStatus Value="cell.Item!.Status" /></CellTemplate></PropertyColumn>
     </Columns>
 </CrudPage>
-
-@code {
-    private static readonly Dictionary<int, string> Statuses = new() { [BookingRules.ACTIVE] = "Activa", [BookingRules.EXPIRED] = "Caducada" };
-
-    private int status;
-}

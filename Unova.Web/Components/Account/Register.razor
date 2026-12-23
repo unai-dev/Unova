@@ -1,7 +1,4 @@
 @page "/registro"
-@inject ApiClient Api
-@inject SessionService Session
-@inject NavigationManager Navigation
 
 <PageTitle>Crear cuenta - Unova</PageTitle>
 
@@ -46,39 +43,3 @@
 </EditForm>
 
 <p>¿Ya tienes cuenta? <a href="/login">Inicia sesión</a></p>
-
-@code {
-    private string? error;
-    private List<LanguageReadDto> languages = [];
-
-    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
-    [SupplyParameterFromForm(FormName = "register")] private UserCreateDto Input { get; set; } = default!;
-
-    protected override async Task OnInitializedAsync()
-    {
-        Input ??= new();
-        try
-        {
-            languages = await Api.GetWithToken<List<LanguageReadDto>>("api/languages", null);
-        }
-        catch (ApiException ex)
-        {
-            error = ex.Message;
-        }
-    }
-
-    private async Task Submit()
-    {
-        try
-        {
-            await Session.SignIn(HttpContext, await Api.PostAnonymous<AuthResponse>("api/auth/register", Input));
-        }
-        catch (ApiException ex)
-        {
-            error = ex.Message;
-            return;
-        }
-
-        Navigation.NavigateTo("/");
-    }
-}

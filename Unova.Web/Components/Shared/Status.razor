@@ -1,7 +1,1 @@
 <span class="status status-@Kind">@ChildContent</span>
-
-@code {
-    //ok, warn, off
-    [Parameter, EditorRequired] public string Kind { get; set; } = "off";
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-}

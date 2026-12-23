@@ -28,7 +28,7 @@
         else
         {
             <ul class="copies panel">
-                @foreach (var copy in book.Copies.OrderByDescending(x => x.IsAvailable).ThenBy(x => x.Code))
+                @foreach (var copy in Copies)
                 {
                     <li @key="copy.ID">
                         <span class="call-number" title="Pasillo, columna y estantería">@copy.LocationName</span>
@@ -55,32 +55,3 @@
     </section>
     }
 </PageState>
-
-@code {
-    private BookDetailDto? book;
-    private HashSet<int> mine = [];
-
-    [Parameter] public int ID { get; set; }
-
-    protected override async Task Load()
-    {
-        var detail = Api.Get<BookDetailDto>($"api/books/detail/{ID}");
-        var bookings = Api.List<BookingReadDto>("api/bookings/me");
-        await Task.WhenAll(detail, bookings);
-
-        book = detail.Result;
-        mine = bookings.Result.Where(x => x.Status == BookingRules.ACTIVE).Select(x => x.CopyID).ToHashSet();
-    }
-
-    private async Task Reserve(CopyReadDto copy)
-    {
-        var parameters = new DialogParameters<ReserveDialog> { { x => x.Copy, copy } };
-        var dialog = await Dialogs.ShowAsync<ReserveDialog>(null, parameters);
-
-        if (await dialog.Result is { Canceled: false })
-            Snackbar.Add("Libro reservado", Severity.Success);
-
-        //Tambien al volver: puede que otro usuario lo haya reservado mientras tanto
-        await Reload();
-    }
-}

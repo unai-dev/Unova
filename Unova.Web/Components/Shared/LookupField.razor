@@ -4,16 +4,3 @@
                  ResetValueOnEmptyText="true" Strict="false" MaxItems="100" DebounceInterval="100">
     <NoItemsTemplate><div class="pa-3">No hay coincidencias</div></NoItemsTemplate>
 </MudAutocomplete>
-
-@code {
-    [Parameter] public int Value { get; set; }
-    [Parameter] public EventCallback<int> ValueChanged { get; set; }
-    [Parameter] public System.Linq.Expressions.Expression<Func<int>>? For { get; set; }
-    [Parameter, EditorRequired] public IReadOnlyDictionary<int, string> Options { get; set; } = default!;
-    [Parameter] public string? Label { get; set; }
-    [Parameter] public string? Class { get; set; }
-    [Parameter] public bool Clearable { get; set; }
-
-    private Task<IEnumerable<int>> Search(string? text, CancellationToken token) =>
-        Task.FromResult(Options.Where(x => TextSearch.Matches(x.Value, text)).OrderBy(x => x.Value).Select(x => x.Key));
-}

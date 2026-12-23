@@ -1,5 +1,4 @@
 @page "/admin/inventarios"
-@inject ApiClient Api
 
 <CrudPage T="InventoryReadDto" TForm="InventoryCreateDto" Title="Inventarios" Text="Cada inventario guarda el recuento de un libro en el momento de hacerlo."
           Endpoint="api/inventories" NewText="Hacer inventario" Name="@(x => $"el inventario de {x.BookTitle}")"
@@ -20,10 +19,3 @@
         <MudTextField @bind-Value="f.Model.Observations" For="() => f.Model.Observations" Label="Observaciones (opcional)" Lines="3" MaxLength="2000" Variant="Variant.Outlined" Margin="Margin.Dense" />
     </Fields>
 </CrudPage>
-
-@code {
-    private Dictionary<int, string> books = [];
-
-    private async Task LoadLookups() =>
-        books = (await Api.List<BookReadDto>("api/books")).ToDictionary(x => x.ID, x => $"{x.Title} ({x.ISBN})");
-}
