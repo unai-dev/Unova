@@ -1,0 +1,5 @@
+@baseUrl = https://localhost:6600
+
+### Test
+GET {{baseUrl}}/
+

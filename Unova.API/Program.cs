@@ -111,6 +111,8 @@ if (!string.IsNullOrWhiteSpace(adminEmail))
         await userManager.AddClaimAsync(adminUser, new Claim("admin", "true"));
 }
 
+app.MapGet("/", () => "Hello World!");
+
 app.UseHttpsRedirection();
 app.UseMiddleware<UnovaCatchMiddleware>();
 app.MapControllers();
