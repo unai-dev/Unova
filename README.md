@@ -110,7 +110,7 @@ Unova
 │   ├── Contracts          → Interfaces de los servicios
 │   ├── MappingProfiles    → Perfiles de AutoMapper
 │   └── Services
-├── Unova.Data             → Acceso a datos (proyecto Unova.Infrastructure)
+├── Unova.Infrastructure   → Acceso a datos
 │   ├── Configurations     → Fluent API de EF Core
 │   └── Migrations
 └── Unova.Domain           → Entidades, enums y excepciones
@@ -357,7 +357,7 @@ dotnet user-secrets set "ADMIN_PASSWORD" "<tu-contraseña>" --project Unova.API
 ### 3️⃣ Crear la base de datos
 
 ```bash
-dotnet ef database update --project Unova.Data --startup-project Unova.API
+dotnet ef database update --project Unova.Infrastructure --startup-project Unova.API
 ```
 
 Se crean las tablas y se cargan los datos iniciales: 4 idiomas, 3 autores, 3 categorías y el usuario administrador.
